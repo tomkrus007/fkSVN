@@ -10,8 +10,8 @@ SVN status, diff, tree, and property data are fictional fixtures from `workspace
 | --- | --- |
 | `orcasvn-workspace.png` | Simplified Chinese, light, 1440 × 900; projects, toolbar, files, selected diff. |
 | `orcasvn-workspace-dark.png` | Same scene in dark theme. |
-| `stonesvn-properties.png` | Simplified Chinese, light, 1440 × 900; tree, status marks, properties, actions. |
-| `stonesvn-properties-dark.png` | Properties in dark theme. |
+| `fksvn-properties.png` | Simplified Chinese, light, 1440 × 900; tree, status marks, properties, actions. |
+| `fksvn-properties-dark.png` | Properties in dark theme. |
 
 ## Recapture
 
@@ -40,15 +40,15 @@ npx --package @playwright/cli playwright-cli -s=docs-refresh run-code "async (pa
 npx --package @playwright/cli playwright-cli -s=docs-refresh close
 ```
 
-Before capture, confirm only `stone-demo`, `docs-site`, and `ui-components` appear, all under `/workspaces/`. Six fixture files should appear with `src/config.ts` selected and Diff showing three additions/two deletions. Wait for icons/fonts. Properties expands `src` and selects `config.ts`, uses only `svn.example.com`, and prefixes local sample properties with `demo:`. Confirm the new StoneSVN graphic and Add Local Copy/Add Remote Copy actions.
+Before capture, confirm only `stone-demo`, `docs-site`, and `ui-components` appear, all under `/workspaces/`. Six fixture files should appear with `src/config.ts` selected and Diff showing three additions/two deletions. Wait for icons/fonts. Properties expands `src` and selects `config.ts`, uses only `svn.example.com`, and prefixes local sample properties with `demo:`. Confirm the new fkSVN graphic and Add Local Copy/Add Remote Copy actions.
 
 Inspect every image for text, panels, errors, and sensitive information, then replace:
 
 ```bash
 cp output/playwright/workspace-light.png docs/images/orcasvn-workspace.png
 cp output/playwright/workspace-dark.png docs/images/orcasvn-workspace-dark.png
-cp output/playwright/properties-light.png docs/images/stonesvn-properties.png
-cp output/playwright/properties-dark.png docs/images/stonesvn-properties-dark.png
+cp output/playwright/properties-light.png docs/images/fksvn-properties.png
+cp output/playwright/properties-dark.png docs/images/fksvn-properties-dark.png
 ```
 
 The script injects data only when manually imported in the development session; it is not an application import. Refresh removes the mocked command bridge, but fixture projects/theme remain in that browser storage. After closing, use Playwright CLI `-s=docs-refresh delete-data` to remove the dedicated session.

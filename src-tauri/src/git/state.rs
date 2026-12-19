@@ -48,14 +48,14 @@ pub(super) async fn repository_lock(path: &Path) -> Result<fs::File, String> {
         .write(true)
         .create(true)
         .truncate(false)
-        .open(git_path(path, "stonesvn-operation.lock").await?)
+        .open(git_path(path, "fksvn-operation.lock").await?)
         .map_err(|e| e.to_string())?;
     file.try_lock_exclusive()
-        .map_err(|_| "Another StoneSVN process is changing this repository")?;
+        .map_err(|_| "Another fkSVN process is changing this repository")?;
     Ok(file)
 }
 async fn state_path(path: &Path) -> Result<PathBuf, String> {
-    git_path(path, "stonesvn-state.json").await
+    git_path(path, "fksvn-state.json").await
 }
 pub(super) async fn load(path: &Path) -> Result<State, String> {
     match fs::read(state_path(path).await?) {

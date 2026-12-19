@@ -154,7 +154,7 @@ pub async fn install(data: &Path, offline: Option<&Path>) -> Result<String, Stri
         .map_err(|e| e.to_string())?;
     install_lock
         .try_lock_exclusive()
-        .map_err(|_| "Another StoneSVN process is installing Git")?;
+        .map_err(|_| "Another fkSVN process is installing Git")?;
     let mut bytes = vec![];
     if let Some(path) = offline {
         let file = fs::File::open(path).map_err(|e| e.to_string())?;

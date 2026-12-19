@@ -1,8 +1,8 @@
-# StoneSVN repository instructions
+# fkSVN repository instructions
 
 ## Scope and conventions
 
-- Application repository: `firzen/StoneSVN`. Website repository: `stonesvn/stonesvn.github.io`; public URL: https://stonesvn.github.io/.
+- Application repository: `tomkrus007/fkSVN`. Website repository: `tomkrus007/fkSVN`; public URL: https://github.com/tomkrus007/fkSVN/.
 - Read [CONTRIBUTING.md](CONTRIBUTING.md) for code and documentation conventions. Unsuffixed documentation is English; Simplified Chinese translations use `.zh-CN.md`, except `README.cn.md`.
 - Run commands from the repository root. If PHP is needed, use `/Applications/XAMPP/bin/php`.
 - Preserve unrelated working-tree changes. Stage task files explicitly. Do not publish other tasks' draft promotion files or generated output accidentally.
@@ -17,10 +17,10 @@ Use [docs/releasing.md](docs/releasing.md) ([简体中文](docs/releasing.zh-CN.
 3. Update active README version references and affected user documentation/translations. Keep historical release notes, benchmarks, and explicitly version-pinned guides accurate; do not bulk-replace historical versions.
 4. If the version still needs to increase, run `npm run release:prepare -- X.Y.Z`, then `npm run release:check`. For an already-prepared candidate, run only `npm run release:check`; prepare deliberately rejects the current version. The prepare command updates all six npm/Tauri/Cargo version values. Do not use `npm version` alone or edit only one version file.
 5. Run appropriate local checks, including `npm run check` for a release. Confirm both `svn` and `svnadmin` are available so integration tests actually exercise SVN. When interface changes affect captures, update `docs/images/workspace-demo.js` and `scripts/capture-website.cjs`, and verify all five capture languages with fictional data.
-6. Review and commit the candidate, then push to `main`. Inspect Actions for a **Stable Release** run matching the pushed commit SHA. If the push did not start a matching publication run, dispatch it explicitly:
+6. Review and commit the candidate, then push to `main`. Inspect Actions for a **fkSVN Stable Release** run matching the pushed commit SHA. If the push did not start a matching publication run, dispatch it explicitly:
 
    ```sh
-   gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main
+   gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main
    ```
 
 7. Wait for completion and perform the verification checklist in the runbook. Dispatching a workflow or successfully pushing commits is not release completion. Keep the user informed during the native builds.
@@ -34,7 +34,7 @@ Use [docs/releasing.md](docs/releasing.md) ([简体中文](docs/releasing.zh-CN.
 - `validate_only=true` checks and packages without tagging or publishing. A successful validation run is not a published release. A normal run skips a version that is already public.
 
   ```sh
-  gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f validate_only=true
+  gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main -f validate_only=true
   ```
 
 - Prereleases follow [docs/prerelease.md](docs/prerelease.md), not the stable workflow, and must not replace the stable website.
@@ -46,7 +46,7 @@ Use [docs/releasing.md](docs/releasing.md) ([简体中文](docs/releasing.zh-CN.
 - For an immediate sync or website-only retry, run:
 
   ```sh
-  gh workflow run sync-release.yml --repo stonesvn/stonesvn.github.io --ref main
+  gh workflow run sync-release.yml --repo tomkrus007/fkSVN --ref main
   ```
 
 - Check both the website build and Pages deployment. Verify `source/release.json` matches the published tag and its source commit, all five pages contain the new notes/version, screenshot language/theme matches, and the seven primary download links use the actual new assets.

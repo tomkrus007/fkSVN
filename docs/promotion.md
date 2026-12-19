@@ -1,4 +1,4 @@
-# StoneSVN 首轮推广材料
+# fkSVN 首轮推广材料
 
 首轮面向仍在使用 SVN 的开发者，重点介绍多工作副本、审阅差异、选择提交和临时保存修改。先从中文开发者社区收集真实试用反馈，再扩展英文渠道。
 
@@ -8,20 +8,20 @@
 
 GitHub 简介与八个主题标签已更新，Issues 已开启。已向十二个渠道发布介绍、投稿或申请收录，链接见下表；社区展示帖已公开，周刊投稿和目录申请尚未确认被收录。本轮推广重点已转向国际开发者社区和英文软件目录。
 
-- 官网：https://stonesvn.github.io/zh-CN/
-- 源码：https://github.com/firzen/StoneSVN
-- 下载：https://github.com/firzen/StoneSVN/releases/latest
-- 反馈：https://github.com/firzen/StoneSVN/issues
+- 官网：https://github.com/tomkrus007/fkSVN/zh-CN/
+- 源码：https://github.com/tomkrus007/fkSVN
+- 下载：https://github.com/tomkrus007/fkSVN/releases/latest
+- 反馈：https://github.com/tomkrus007/fkSVN/issues
 
 ## V2EX 首发帖
 
 发布入口：https://www.v2ex.com/new/create
 
-标题：分享一个开源 SVN 客户端 StoneSVN，支持 Mac、Windows 和 Linux
+标题：分享一个开源 SVN 客户端 fkSVN，支持 Mac、Windows 和 Linux
 
 正文：
 
-如果你的项目还在使用 SVN，又希望把查看变更、审阅 Diff 和选择提交放在一个工作台里，可以试试 StoneSVN。
+如果你的项目还在使用 SVN，又希望把查看变更、审阅 Diff 和选择提交放在一个工作台里，可以试试 fkSVN。
 
 这是一个基于 Tauri、Rust 和 Vue 3 的开源桌面客户端，采用 MIT 许可证，支持 Windows、macOS 和 Linux。项目基于 OrcaSVN 继续开发。
 
@@ -38,31 +38,31 @@ GitHub 简介与八个主题标签已更新，Issues 已开启。已向十二个
 
 当前还没有通用 Merge、Switch 和逐行 Blame 界面，这些操作需要配合命令行或其他客户端。
 
-官网和界面预览：https://stonesvn.github.io/zh-CN/
+官网和界面预览：https://github.com/tomkrus007/fkSVN/zh-CN/
 
-安装包：https://github.com/firzen/StoneSVN/releases/latest
+安装包：https://github.com/tomkrus007/fkSVN/releases/latest
 
-源码：https://github.com/firzen/StoneSVN
+源码：https://github.com/tomkrus007/fkSVN
 
-如果试用了，欢迎反馈系统版本、SVN 版本，以及哪个日常操作最不顺手：https://github.com/firzen/StoneSVN/issues
+如果试用了，欢迎反馈系统版本、SVN 版本，以及哪个日常操作最不顺手：https://github.com/tomkrus007/fkSVN/issues
 
 ## 中文短文案
 
-还在用 SVN 的朋友可以试试 StoneSVN：MIT 开源，支持 Mac、Windows 和 Linux。把多工作副本、Diff 审阅、按文件和目录选择提交、本地贮藏放进一个工作台，支持中文和深色主题。需要本机 SVN CLI。介绍与下载：https://stonesvn.github.io/zh-CN/
+还在用 SVN 的朋友可以试试 fkSVN：MIT 开源，支持 Mac、Windows 和 Linux。把多工作副本、Diff 审阅、按文件和目录选择提交、本地贮藏放进一个工作台，支持中文和深色主题。需要本机 SVN CLI。介绍与下载：https://github.com/tomkrus007/fkSVN/zh-CN/
 
 ## 英文简介
 
-StoneSVN is an open-source SVN desktop client for Windows, macOS and Linux, built with Tauri, Rust and Vue 3 and developed from OrcaSVN.
+fkSVN is an open-source SVN desktop client for Windows, macOS and Linux, built with Tauri, Rust and Vue 3 and developed from OrcaSVN.
 
 It brings working-copy switching, diff review, file and directory selection for commits, and local shelving into one workspace. Shelving supports selected text hunks. It also includes commit history, image previews, global ignore rules, five interface languages, and light and dark themes.
 
-StoneSVN uses your locally installed SVN CLI. General Merge, Switch and line-by-line Blame interfaces are not available. macOS builds are ad-hoc signed and are not notarized.
+fkSVN uses your locally installed SVN CLI. General Merge, Switch and line-by-line Blame interfaces are not available. macOS builds are ad-hoc signed and are not notarized.
 
-Website: https://stonesvn.github.io/en/
+Website: https://github.com/tomkrus007/fkSVN/en/
 
-Downloads: https://github.com/firzen/StoneSVN/releases/latest
+Downloads: https://github.com/tomkrus007/fkSVN/releases/latest
 
-Source and feedback: https://github.com/firzen/StoneSVN
+Source and feedback: https://github.com/tomkrus007/fkSVN
 
 ## 发布顺序和效果记录
 
@@ -78,7 +78,7 @@ Source and feedback: https://github.com/firzen/StoneSVN
 | 8 | Vue 官方社区 | 在 Show and tell 分类介绍 Vue 3 桌面工作台与多项目状态 | [已发布](https://github.com/orgs/vuejs/discussions/15915) |
 | 9 | Awesome VCS Tools | 向 SVN Clients 分类提交单行英文目录条目 | [PR 已提交](https://github.com/postpdm/awesome-vcs-tools/pull/4)，待维护者审核 |
 | 10 | Awesome Tauri Apps | 向 Developer Tools 分类按字母顺序添加目录条目 | [PR 已提交](https://github.com/chrysler-stone/awesome-tauri-apps/pull/27)，待维护者审核 |
-| 11 | Reddit r/tauri | 介绍 Tauri 2、Rust 调用 SVN CLI 与工作副本审阅 | [已发布](https://www.reddit.com/r/tauri/comments/1x94lxp/stonesvn_an_opensource_svn_desktop_client_built/)，详情页及社区信息流均已核对 |
+| 11 | Reddit r/tauri | 介绍 Tauri 2、Rust 调用 SVN CLI 与工作副本审阅 | [已发布](https://www.reddit.com/r/tauri/comments/1x94lxp/fksvn_an_opensource_svn_desktop_client_built/)，详情页及社区信息流均已核对 |
 | 12 | Reddit r/SideProject | 按项目名加短说明的格式分享使用场景 | 冷却限制解除后[已提交原帖](https://www.reddit.com/r/SideProject/comments/1x953u1/)，公开核对显示被 Reddit filters 移除，未获得公开曝光 |
 | 13 | Element Plus 社区 | 在 Show and tell 分类用英文介绍桌面应用中的菜单和对话框使用 | [已发布](https://github.com/element-plus/element-plus/discussions/24993) |
 | 14 | Open Source macOS Apps | 按目录规范提交应用 JSON、图标、截图与英文官网 | [PR 已提交](https://github.com/serhii-londar/open-source-mac-os-apps/pull/1676)，待维护者审核 |
@@ -89,17 +89,17 @@ Source and feedback: https://github.com/firzen/StoneSVN
 
 首帖发出后记录链接和时间，24 小时及 7 天后比较新增下载、有效问题和试用反馈。先解决安装失败、SVN 路径配置等影响试用的问题，再发第二篇围绕具体使用场景的介绍。下载次数按安装包统计，不等同于独立用户数。
 
-2026-10-18 本轮提交正文分别保存在 promotion-hellogithub.md、promotion-tw93.md、promotion-learning-weekly.md 和 promotion-awesome-mac.md。提交前检索了相应仓库的 StoneSVN 记录；潮流周刊指定讨论串的现有评论中也未查到重复介绍。学习周刊模板指定的标签在目标仓库不存在，因此未附加该标签，正文仍按模板填写。
+2026-10-18 本轮提交正文分别保存在 promotion-hellogithub.md、promotion-tw93.md、promotion-learning-weekly.md 和 promotion-awesome-mac.md。提交前检索了相应仓库的 fkSVN 记录；潮流周刊指定讨论串的现有评论中也未查到重复介绍。学习周刊模板指定的标签在目标仓库不存在，因此未附加该标签，正文仍按模板填写。
 
-2026-10-18 国际渠道新增 Tauri 与 Vue 官方社区展示帖，正文分别保存在 promotion-tauri-community.md、promotion-vue-community.md。两个目录 PR 都只改动 README 的一行，提交前已核对贡献规范、重复记录、位置和公开安装包。创建的个人 fork 为 firzen/awesome-vcs-tools 与 firzen/awesome-tauri-apps，分支均为 codex/add-stonesvn。
+2026-10-18 国际渠道新增 Tauri 与 Vue 官方社区展示帖，正文分别保存在 promotion-tauri-community.md、promotion-vue-community.md。两个目录 PR 都只改动 README 的一行，提交前已核对贡献规范、重复记录、位置和公开安装包。创建的个人 fork 为 firzen/awesome-vcs-tools 与 firzen/awesome-tauri-apps，分支均为 codex/add-fksvn。
 
 国际渠道筛选：官方 awesome-tauri 当前只收录工具、插件和资源，不向其中投稿桌面应用；Awesome-Linux-Software 已归档，跳过。DEV 要求实质技术内容，不适合直接投放短广告。Hacker News 禁止生成文本和自动发帖，交由本人撰写和发布。后续可以在有相应账号时评估 Reddit 的 Tauri、开源软件及 SideProject 社区，先核对各版最新规则。
 
 Reddit 本轮已完成登录和规则核对。r/tauri 已发布一篇英文展示帖；r/SideProject 提交遭遇 18 分钟的站点频率限制，保留草稿。未换账号或改用其他入口重复提交。r/opensource 明确禁止 AI 生成内容，本次跳过。正文与规则来源见 promotion-reddit.md。
 
-用户要求延后继续后，已创建当前聊天的 SideProject 跟进任务 stonesvn-sideproject，间隔 20 分钟检查一次；发布成功即停用，状态不变时保持安静。SideProject 尚未因创建跟进任务而发布。
+用户要求延后继续后，已创建当前聊天的 SideProject 跟进任务 fksvn-sideproject，间隔 20 分钟检查一次；发布成功即停用，状态不变时保持安静。SideProject 尚未因创建跟进任务而发布。
 
-本轮新增 Element Plus 英文展示帖与 Open Source macOS Apps 收录 PR。展示帖正文见 promotion-element-plus.md；目录条目见 promotion-macos-catalog.json。目录 PR 只修改 applications.json，JSON 已解析验证，既有条目不变。新建个人 fork firzen/open-source-mac-os-apps，分支 codex/add-stonesvn。0PandaDEV/awesome-windows 的 AGENTS.md 明确禁止 AI 辅助贡献，因此未向其提交。
+本轮新增 Element Plus 英文展示帖与 Open Source macOS Apps 收录 PR。展示帖正文见 promotion-element-plus.md；目录条目见 promotion-macos-catalog.json。目录 PR 只修改 applications.json，JSON 已解析验证，既有条目不变。新建个人 fork firzen/open-source-mac-os-apps，分支 codex/add-fksvn。0PandaDEV/awesome-windows 的 AGENTS.md 明确禁止 AI 辅助贡献，因此未向其提交。
 
 ## 后续国外渠道筛选
 
@@ -120,8 +120,8 @@ Reddit 本轮已完成登录和规则核对。r/tauri 已发布一篇英文展�
 
 ## 发布素材和渠道依据
 
-- [v1.0.3 功能说明](https://github.com/firzen/StoneSVN/blob/v1.0.3/README.md)：首发功能文案依据。
-- [官网界面预览](https://stonesvn.github.io/zh-CN/)：浅色、深色工作台及属性页。当前官网展示开发界面，配图时注明，避免让读者误以为与 v1.0.3 安装包完全一致。
+- [v1.0.3 功能说明](https://github.com/tomkrus007/fkSVN/blob/v1.0.3/README.md)：首发功能文案依据。
+- [官网界面预览](https://github.com/tomkrus007/fkSVN/zh-CN/)：浅色、深色工作台及属性页。当前官网展示开发界面，配图时注明，避免让读者误以为与 v1.0.3 安装包完全一致。
 - [V2EX 分享创造](https://www.v2ex.com/go/create)：节点欢迎分享自己的作品，适合作为中文首发候选。
 - [Hacker News 规则](https://news.ycombinator.com/newsguidelines.html)：要求由本人撰写内容，并禁止自动发帖和生成文本；上面的英文稿不用于 HN。若选择 Show HN，需要本人撰写并参与讨论，参考 [Show HN 指南](https://news.ycombinator.com/showhn.html)。
 
@@ -129,7 +129,7 @@ Reddit 本轮已完成登录和规则核对。r/tauri 已发布一篇英文展�
 
 ## 2026-10-18 22:50 新增国际渠道
 
-Share your Work 展示帖已通过 GraphQL 创建并获得公开链接；正文见 promotion-share-your-work.md。OSSDrop 明确欢迎作者提交，仅修改 data/tools.json，增加一个 15 行的条目，验证了 JSON、描述长度和既有条目保持一致；素材见 promotion-ossdrop.json。个人 fork 为 firzen/OSSDrop，分支 codex/add-stonesvn。TiloBox 表单使用公开项目资料，未填写可选联系邮箱，页面返回 Submission received；仍需人工审核，不计为正式收录。
+Share your Work 展示帖已通过 GraphQL 创建并获得公开链接；正文见 promotion-share-your-work.md。OSSDrop 明确欢迎作者提交，仅修改 data/tools.json，增加一个 15 行的条目，验证了 JSON、描述长度和既有条目保持一致；素材见 promotion-ossdrop.json。个人 fork 为 firzen/OSSDrop，分支 codex/add-fksvn。TiloBox 表单使用公开项目资料，未填写可选联系邮箱，页面返回 Submission received；仍需人工审核，不计为正式收录。
 
 SideProject 22:46 再次提交仍提示等待 4 分钟；未发布，保留原草稿与现有自动跟进。
 
@@ -149,9 +149,9 @@ SideProject 22:46 再次提交仍提示等待 4 分钟；未发布，保留原�
 
 ### SideProject 最终核对（2026-10-18 22:52）
 
-22:51 原草稿提交成功，作者登录态在社区信息流可看到标题及正文。随后用未登录公开页面核对，发现明确提示“Sorry, this post was removed by Reddit’s filters.”。因此状态记为已提交、被自动过滤，而非公开发布成功。原帖：https://www.reddit.com/r/SideProject/comments/1x953u1/stonesvn_an_opensource_svn_desktop_client_for/ 。已将 stonesvn-sideproject 自动任务设为 PAUSED，避免重复提交；不更换账号、不删帖重发、不通过其他接口规避过滤。后续如需复核，可由本人向社区版主提供原帖链接。
+22:51 原草稿提交成功，作者登录态在社区信息流可看到标题及正文。随后用未登录公开页面核对，发现明确提示“Sorry, this post was removed by Reddit’s filters.”。因此状态记为已提交、被自动过滤，而非公开发布成功。原帖：https://www.reddit.com/r/SideProject/comments/1x953u1/fksvn_an_opensource_svn_desktop_client_for/ 。已将 fksvn-sideproject 自动任务设为 PAUSED，避免重复提交；不更换账号、不删帖重发、不通过其他接口规避过滤。后续如需复核，可由本人向社区版主提供原帖链接。
 
-另核对 AppImageHub：目录要求应用在最旧的受支持 Ubuntu LTS 上无需安装额外软件包即可运行。StoneSVN 依赖外部 SVN CLI，当前未验证满足该要求，因此暂不提交 AppImageHub。
+另核对 AppImageHub：目录要求应用在最旧的受支持 Ubuntu LTS 上无需安装额外软件包即可运行。fkSVN 依赖外部 SVN CLI，当前未验证满足该要求，因此暂不提交 AppImageHub。
 
 ## SEO / GEO and overseas submissions - 2026-10-18
 
@@ -185,21 +185,21 @@ Sources: website/source/guides.mjs and build-guides.mjs, integrated with website
 5. Do not treat llms.txt or special AI markup as a prerequisite. Google states that AI Overviews and AI Mode use the same SEO foundations and require no special schema or AI text files. Never fabricate reviews, ratings or third-party endorsements.
 6. Review non-brand impressions, clicks and indexed pages weekly in Search Console. Compare referral visits and download changes, without counting release asset requests as unique users or attributing every download to one post. No analytics tracking was installed without a concrete measurement setup.
 
-Public searches for site:stonesvn.github.io StoneSVN and the brand plus SVN client returned no results this run. This does not establish Google indexing status; use Search Console URL Inspection to verify.
+Public searches for site:github.com/tomkrus007/fkSVN fkSVN and the brand plus SVN client returned no results this run. This does not establish Google indexing status; use Search Console URL Inspection to verify.
 
 Primary references: https://developers.google.com/search/docs/appearance/ai-features and https://developers.openai.com/api/docs/bots . Technical eligibility does not guarantee crawling, indexing, ranking or AI recommendations.
 
 ## Deployment and search setup - 2026-10-18 23:12
 
-The three English guides are now deployed from stonesvn/stonesvn.github.io. Commit 8621de7 added the guide sources, generation, homepage links and sitemap entries. Deployment run 39138890629 completed successfully. HTTP GET checks returned 200 for all three guides, English homepage, robots.txt and sitemap.xml; guide canonical URLs and homepage links matched, with eight sitemap URLs.
+The three English guides are now deployed from tomkrus007/fkSVN. Commit 8621de7 added the guide sources, generation, homepage links and sitemap entries. Deployment run 39138890629 completed successfully. HTTP GET checks returned 200 for all three guides, English homepage, robots.txt and sitemap.xml; guide canonical URLs and homepage links matched, with eight sitemap URLs.
 
 Google Search Console site ownership was verified using the existing signed-in account and an HTML meta tag generated by Google. The sitemap submission displayed the success confirmation. This proves submission, not indexing. Google and Bing verification tags were added to the source template to survive future rebuilds. The website's concurrent release metadata change 4fbf18c was preserved by rebasing rather than overwriting or force-pushing.
 
 New public community showcase: https://github.com/vuejs/pinia/discussions/3199 (Show and tell). Technical content covers the actual workspace and stash stores, session-only commit drafts, persisted recent paths, and cached-status state. Source and practical guide links included; verified the created discussion. Body: promotion-pinia.md.
 
-Further screening: AI Kendra requires an AI-related, non-fork project and at least 10 stars, so StoneSVN does not qualify. Open Source Startups and OpenListing require a contact email; no private email was submitted. Existing OSSDrop PR 87, DevShelf issue 91 and Lists Open Source issue 25 remain open; no duplicate submissions made.
+Further screening: AI Kendra requires an AI-related, non-fork project and at least 10 stars, so fkSVN does not qualify. Open Source Startups and OpenListing require a contact email; no private email was submitted. Existing OSSDrop PR 87, DevShelf issue 91 and Lists Open Source issue 25 remain open; no duplicate submissions made.
 
-Search setup follow-up: Bing accepted the site after HTML meta verification and its sitemap table shows https://stonesvn.github.io/sitemap.xml as Submitted / Processing. Google URL Inspection showed the new macOS and global-ignore guide URLs were not yet known/indexed; both indexing requests subsequently displayed the confirmation that the URL was added to the priority crawl queue. These confirmations are not claims of completed indexing. User authorized firzen.pan@gmail.com for subsequent directory contact fields in this chat.
+Search setup follow-up: Bing accepted the site after HTML meta verification and its sitemap table shows https://github.com/tomkrus007/fkSVN/sitemap.xml as Submitted / Processing. Google URL Inspection showed the new macOS and global-ignore guide URLs were not yet known/indexed; both indexing requests subsequently displayed the confirmation that the URL was added to the priority crawl queue. These confirmations are not claims of completed indexing. User authorized firzen.pan@gmail.com for subsequent directory contact fields in this chat.
 
 OpenListing attempt after user supplied the contact email: filled the official Developer Tools submission form with public source, website, neutral tagline and accurate limits. Submit returned `Unexpected token '<', "<!DOCTYPE "... is not valid JSON` instead of a success receipt. Outcome is unconfirmed, so no duplicate retry was made and it is not counted as a successful submission.
 
@@ -214,9 +214,9 @@ Website deployment verification tags: Google commit a4c1b99, Bing commit 555dc60
 Final confirmation: the third guide (svn-stash-selected-hunks) also displayed Google's `Indexing requested` success and priority crawl queue notice. All three guide URLs now have confirmed requests, once each. Google and Bing sitemap submissions are complete. This is not a claim that the pages are indexed or cited by AI systems yet.
 
 Live guides:
-- https://stonesvn.github.io/en/guides/svn-client-macos/
-- https://stonesvn.github.io/en/guides/svn-global-ignore/
-- https://stonesvn.github.io/en/guides/svn-stash-selected-hunks/
+- https://github.com/tomkrus007/fkSVN/en/guides/svn-client-macos/
+- https://github.com/tomkrus007/fkSVN/en/guides/svn-global-ignore/
+- https://github.com/tomkrus007/fkSVN/en/guides/svn-stash-selected-hunks/
 
 
 ## Index audit and new overseas submissions - 2026-10-18 23:33 CST
@@ -225,11 +225,11 @@ Live guides:
 
 - Made with Tauri: https://madewithtauri.com/submitted showed `Successfully submitted` and manual review notice. Official submission form, authorized contact email, homepage and GitHub. Final description fits the 200-character limit and mentions MIT, external SVN CLI and OrcaSVN origin. Awaiting manual review; no public project page yet.
 - Made with Vue.js: https://madewithvuejs.com/submit showed `Thanks for submitting your project!` after submission. Included the actual Vue 3, TypeScript, Pinia, Element Plus, Tauri 2 and Rust architecture. Authorized contact email; no newsletter subscription. Form states review takes about 6-8 weeks.
-- LibHunt: current official form is https://www.libhunt.com/repo/submit (the old /site/submit_project path is not a submission form). Submission was automatically approved. Public page verified at https://www.libhunt.com/r/StoneSVN with source, official homepage and user guide links, SVN/version-control topics, external CLI requirement and upstream attribution. No account or email needed. An additional metadata correction was suggested because the short license label `MIT` rendered an incorrect OSI status; requested normalization to `MIT License`, with the source LICENSE URL.
+- LibHunt: current official form is https://www.libhunt.com/repo/submit (the old /site/submit_project path is not a submission form). Submission was automatically approved. Public page verified at https://www.libhunt.com/r/fkSVN with source, official homepage and user guide links, SVN/version-control topics, external CLI requirement and upstream attribution. No account or email needed. An additional metadata correction was suggested because the short license label `MIT` rendered an incorrect OSI status; requested normalization to `MIT License`, with the source LICENSE URL.
 
 ### Search indexing observed in webmaster dashboards
 
-- Bing homepage https://stonesvn.github.io/: `Indexed successfully; URL can appear on Bing`.
+- Bing homepage https://github.com/tomkrus007/fkSVN/: `Indexed successfully; URL can appear on Bing`.
 - Bing sitemap: `Success`, last crawl 18 Oct 2026, all 8 URLs discovered.
 - Bing three guides: each `Discovered but not crawled`. Each indexing request was submitted once this run and displayed `Indexing requested.` This is not completed indexing.
 - Google English homepage /en/ and selected-hunk guide still showed not indexed / URL unknown. The three guide requests from the previous run remain requests, not completed indexing. A request for the English homepage was started this run; final outcome recorded below.
@@ -239,8 +239,8 @@ Live guides:
 
 - DevShelf issue 91 now has `has-pr` label and a bot-created PR: https://github.com/RitualDev-Lab/DevShelf/pull/92 . Open, unmerged, with three successful CodeQL checks. This is review progress, not a published listing.
 - VCS catalog PR 4, Tauri catalog PR 27, macOS catalog PR 1676 and OSSDrop PR 87 remain open/unmerged, no review comments. Lists Open Source issue 25 and Awesome Mac issue 3601 remain open without replies.
-- Open Source Startups and TiloBox: no new public StoneSVN listing was found in this check; the known state remains submitted/awaiting review, not confirmed rejected. OpenListing submission remains unconfirmed due to its earlier JSON error; no duplicate sent.
-- SideProject public page still explicitly says removed by Reddit filters: https://www.reddit.com/r/SideProject/comments/1x953u1/stonesvn_an_opensource_svn_desktop_client_for/ . No repost. Existing r/tauri post remains publicly readable.
+- Open Source Startups and TiloBox: no new public fkSVN listing was found in this check; the known state remains submitted/awaiting review, not confirmed rejected. OpenListing submission remains unconfirmed due to its earlier JSON error; no duplicate sent.
+- SideProject public page still explicitly says removed by Reddit filters: https://www.reddit.com/r/SideProject/comments/1x953u1/fksvn_an_opensource_svn_desktop_client_for/ . No repost. Existing r/tauri post remains publicly readable.
 
 ### SEO / GEO follow-up deployed
 
@@ -257,16 +257,16 @@ Final confirmations: Google English homepage indexing request displayed `已请�
 
 - Vite Show and tell: https://github.com/vitejs/vite/discussions/23825 . Created and read back through GitHub to verify publication. Technical introduction covers the actual Vite/Tauri dev-server contract (1420/strictPort), conditional HMR host/1421, excluding Rust from the frontend watcher, type checking, manual chunks, and the native command boundary. No performance superiority claims. Body saved in promotion-vite.md.
 - Awesome Linux Apps: https://github.com/cuongtk8/awesome-linux-apps/pull/75 . Submitted one alphabetical Version Control entry following CONTRIBUTING.md, including external SVN CLI requirement and the directory's open-source marker. Confirmed current v1.1.2 Linux AppImage/DEB/RPM assets. Awaiting review. PR attached to this chat.
-- open-source.store: https://open-source.store/submit displayed `Submission Received!` and a moderator review notice naming StoneSVN. Category Developer Tools. Required GitHub URL, project name and concise description provided; no account or contact email required. Source origin and external SVN requirement included. Awaiting approval; no public listing URL yet.
+- open-source.store: https://open-source.store/submit displayed `Submission Received!` and a moderator review notice naming fkSVN. Category Developer Tools. Required GitHub URL, project name and concise description provided; no account or contact email required. Source origin and external SVN requirement included. Awaiting approval; no public listing URL yet.
 - ToolShelf's live form is working but requires sign-in/sign-up; no new account created. Freshcode's form has express bot routing and license acceptance conditions; no submission made. FOSSpace requires an account; not submitted.
 
-Published fourth English guide: https://stonesvn.github.io/en/guides/svn-client-linux/ . Covers x86_64 AppImage/DEB/RPM selection, separate Subversion CLI installation (Apache package documentation linked), connecting an existing working copy, executable-discovery troubleshooting, local stash workflow, current feature limits and upstream attribution. It does not claim manual installation acceptance on every Linux distribution.
+Published fourth English guide: https://github.com/tomkrus007/fkSVN/en/guides/svn-client-linux/ . Covers x86_64 AppImage/DEB/RPM selection, separate Subversion CLI installation (Apache package documentation linked), connecting an existing working copy, executable-discovery troubleshooting, local stash workflow, current feature limits and upstream attribution. It does not claim manual installation acceptance on every Linux distribution.
 
 Website commit cec092f. Deploy run 39141788021 passed both build and deploy. Live HTTP checks confirmed status 200, canonical URL, author/article content, homepage link and nine sitemap URLs. Existing static-site validator passed (five pages/15 screenshots) and four release fallback tests passed; parsed all four guide schemas, checked single H1, canonical URLs and internal file paths. The ignored app-checkout preview source was synchronized separately.
 
 Latest audit: all five catalog PRs checked (VCS 4, Tauri 27, macOS 1676, OSSDrop 87, DevShelf bot PR 92) remain open/unmerged without new status changes. Google /en/ still reports not indexed and the existing request receipt; no duplicate request sent. New Linux guide indexing result is recorded below.
 
-Ongoing follow-up: automation `stonesvn`, active every 12 hours in this chat. It checks submitted PRs, public directory listings, LibHunt license correction, community replies, and Google/Bing homepage/four-guide indexing. Notify only on verified approval, merge, public listing, newly indexed page, explicit rejection or necessary user action; unchanged/pending states stay quiet. It must not repost, repeatedly request indexing, buy placement, create accounts or send emails. Existing Reddit SideProject retry automation remains paused.
+Ongoing follow-up: automation `fksvn`, active every 12 hours in this chat. It checks submitted PRs, public directory listings, LibHunt license correction, community replies, and Google/Bing homepage/four-guide indexing. Notify only on verified approval, merge, public listing, newly indexed page, explicit rejection or necessary user action; unchanged/pending states stay quiet. It must not repost, repeatedly request indexing, buy placement, create accounts or send emails. Existing Reddit SideProject retry automation remains paused.
 
 Bing Linux-guide inspection initially showed `Not discovered`; the first request then displayed `Indexing requested.` New guide is not yet indexed. Bing AI Performance baseline (Microsoft Copilots and Partners) reports 0 citations and 0 average cited pages for 18 July-17 October 2026, with no grounding-query data. That reporting window ends before today's promotion, so it does not measure this campaign's results and is not a claim about all AI systems.
 
@@ -288,13 +288,13 @@ Screened but not submitted:
 - Enlisted requires at least 200 GitHub stars for open-source listings and an account for submission. Not eligible at present; no submission.
 - THEHUB / Qutaifan has an explicit Tool Suggestion / Recommendation form and open-source submission guidelines. After filling accurate project details and the authorized contact address, Send Message displayed that the email application should open with a pre-filled draft. It did not provide a delivery/receipt confirmation. No email was sent, and this is NOT counted as a received submission. Do not blindly repeat it.
 
-SEO/GEO content: published https://stonesvn.github.io/en/guides/svn-client-windows/ . Explains the v1.1.2 x64 EXE/MSI assets, the separately installed SVN CLI, official package sources, optional TortoiseSVN CLI tools, svn --version / where.exe svn checks, Settings executable selection, existing working-copy setup, troubleshooting and limits. Sources: https://subversion.apache.org/packages.html#windows , https://sliksvn.com/download/ , and the official release assets. No claim of manual installation acceptance on every Windows configuration.
+SEO/GEO content: published https://github.com/tomkrus007/fkSVN/en/guides/svn-client-windows/ . Explains the v1.1.2 x64 EXE/MSI assets, the separately installed SVN CLI, official package sources, optional TortoiseSVN CLI tools, svn --version / where.exe svn checks, Settings executable selection, existing working-copy setup, troubleshooting and limits. Sources: https://subversion.apache.org/packages.html#windows , https://sliksvn.com/download/ , and the official release assets. No claim of manual installation acceptance on every Windows configuration.
 
 Website commit 5f3ecc3, deploy run 39142460214: build and deploy succeeded. Live checks returned 200 for the new guide, verified its canonical/article body, the English homepage link and all 10 sitemap URLs. The site now has five English guides. Static-site validator passed (five locale pages, 15 screenshots), four release-fallback tests passed, and all five guide JSON-LD/H1/canonical/internal paths were checked. Ignored local preview source/generated pages synchronized.
 
 All six catalog PRs checked this run (VCS 4, Tauri 27, macOS 1676, OSSDrop 87, DevShelf 92 and Linux Apps 75) remain open/unmerged with zero PR comments. No new approval claimed.
 
-Automation stonesvn now discovers all English guide URLs from the site's sitemap instead of hard-coding four articles; the same 12-hour cadence and notify-only-on-meaningful-change policy remain. New Windows guide indexing receipts are recorded below.
+Automation fksvn now discovers all English guide URLs from the site's sitemap instead of hard-coding four articles; the same 12-hour cadence and notify-only-on-meaningful-change policy remain. New Windows guide indexing receipts are recorded below.
 
 Final receipts: Google displayed `已请求编入索引` and priority crawl queue confirmation for the Windows guide; Bing displayed `Indexing requested.` after the first submission. Before requesting, both reported the new URL unknown/not discovered. Requests were made once per engine; actual indexing remains pending.
 
@@ -302,11 +302,11 @@ Final receipts: Google displayed `已请求编入索引` and priority crawl queu
 ## Ten-minute overseas promotion session - 2026-10-18 23:57 to 2026-10-19 CST
 
 - Open Source Builders: https://github.com/junaid33/opensource.builders/issues/591 . Submitted a standalone-tool request after reading CONTRIBUTING_TO_OSB.md and checking existing submissions. Open issue receipt confirmed; pending maintainers, not a published directory listing. Accurate MIT/upstream/platform/CLI requirements and AI assistance disclosure included. Draft: promotion-opensource-builders.md.
-- Startup Collections: https://startupcollections.com/submit-product/ . Its linked Google Form displayed `您的回复已记录。` after submitting StoneSVN, official website, factual product description, Tim Pan and the authorized contact address. Selected No for the optional $10 queue jump. No payment or newsletter subscription. Received, awaiting review; no public listing yet. Form: https://docs.google.com/forms/d/e/1FAIpQLSfxtP1hx6kN9nkAYXquRq2eTG24_YPEx5-pHov2POonNLeuOw/viewform .
+- Startup Collections: https://startupcollections.com/submit-product/ . Its linked Google Form displayed `您的回复已记录。` after submitting fkSVN, official website, factual product description, Tim Pan and the authorized contact address. Selected No for the optional $10 queue jump. No payment or newsletter subscription. Received, awaiting review; no public listing yet. Form: https://docs.google.com/forms/d/e/1FAIpQLSfxtP1hx6kN9nkAYXquRq2eTG24_YPEx5-pHov2POonNLeuOw/viewform .
 - AlternativeTo: user completed login as Tim-Pan; menu still disables Suggest new application with `You need to login and / or verify your account`. Banner asks to confirm email. Asked user to complete verification; prepared description, public screenshots and setup links saved in promotion-alternativeto.md. No submission yet.
-- r/svn: https://www.reddit.com/r/svn/comments/1x96r5k/stonesvn_an_opensource_desktop_client_for/ . Submitted an SVN-focused introduction after checking the sidebar. The resulting page explicitly says removed by Reddit filters. This is not counted as exposure. No Reddit reposts or attempts to evade filters; prior SideProject filtering remains unresolved.
+- r/svn: https://www.reddit.com/r/svn/comments/1x96r5k/fksvn_an_opensource_desktop_client_for/ . Submitted an SVN-focused introduction after checking the sidebar. The resulting page explicitly says removed by Reddit filters. This is not counted as exposure. No Reddit reposts or attempts to evade filters; prior SideProject filtering remains unresolved.
 
-SEO/GEO: published https://stonesvn.github.io/en/guides/ as a visible directory grouping five existing setup/workflow guides. Added homepage navigation, article breadcrumbs and matching BreadcrumbList metadata. Hub uses CollectionPage and ItemList. Sitemap now has 11 unique URLs. No fabricated citations, ratings or repetitive guide text. Website commit 4aaaf1bc4ce929d01d63c7c86b50736b9fb3e518; deploy https://github.com/stonesvn/stonesvn.github.io/actions/runs/39143160423 completed successfully. Live HTTP 200 and parsed structured data confirmed for the hub and all five guides. Static validation and four release-fallback tests passed; ignored app preview source/generated pages synchronized. Existing Google/Bing requests are not repeated; no new indexing or AI citation progress confirmed this session.
+SEO/GEO: published https://github.com/tomkrus007/fkSVN/en/guides/ as a visible directory grouping five existing setup/workflow guides. Added homepage navigation, article breadcrumbs and matching BreadcrumbList metadata. Hub uses CollectionPage and ItemList. Sitemap now has 11 unique URLs. No fabricated citations, ratings or repetitive guide text. Website commit 4aaaf1bc4ce929d01d63c7c86b50736b9fb3e518; deploy https://github.com/tomkrus007/fkSVN/actions/runs/39143160423 completed successfully. Live HTTP 200 and parsed structured data confirmed for the hub and all five guides. Static validation and four release-fallback tests passed; ignored app preview source/generated pages synchronized. Existing Google/Bing requests are not repeated; no new indexing or AI citation progress confirmed this session.
 
 Additional screening: SaaSHub requires an owned custom domain; opensourcealternative.to requires self-hosted software; LaunchingNext has a CAPTCHA; StartupStash Typeform was identified but not submitted. No paid placement, new account creation, emails, or CAPTCHA solving. The existing 12-hour follow-up should include Open Source Builders issue 591 and Startup Collections alongside prior submissions, and discover the hub and guides from sitemap; notify only on meaningful verified changes.
 
@@ -317,32 +317,32 @@ Final audit: all six existing catalog PRs (VCS 4, Tauri 27, macOS 1676, OSSDrop 
 
 ## AlternativeTo submission completed - 2026-10-19 CST
 
-After the user verified email, Suggest new application became available. Submitted StoneSVN with Free / Open source / MIT, official website/source, Windows/Mac/Linux, svn-client tag, firzen author, official icon and English workspace screenshot. Description and platform notes retain external SVN requirement, OrcaSVN origin and current limitations; AI assistance disclosed in reviewer notes.
+After the user verified email, Suggest new application became available. Submitted fkSVN with Free / Open source / MIT, official website/source, Windows/Mac/Linux, svn-client tag, firzen author, official icon and English workspace screenshot. Description and platform notes retain external SVN requirement, OrcaSVN origin and current limitations; AI assistance disclosed in reviewer notes.
 
-The site confirmed `StoneSVN is now submitted`. ID: 86b5a7b6-834f-4ce0-aaea-4fd774f1921d. Owner-only preview https://alternativeto.net/software/stonesvn/ explicitly says `Your submission is waiting to be reviewed` and `Only you can see this app right now`. Do not count or share this as a public listing. Declined paid review via No thanks, continue; remains in the normal free queue.
+The site confirmed `fkSVN is now submitted`. ID: 86b5a7b6-834f-4ce0-aaea-4fd774f1921d. Owner-only preview https://alternativeto.net/software/fksvn/ explicitly says `Your submission is waiting to be reviewed` and `Only you can see this app right now`. Do not count or share this as a public listing. Declined paid review via No thanks, continue; remains in the normal free queue.
 
 Suggested TortoiseSVN and SmartSVN as relevant alternatives; the preview now lists both (2 apps), confirming the associations. No ratings, votes or fake endorsements. Check https://alternativeto.net/my-submissions/ in the existing logged-in account during follow-up; notify only on actual approval/rejection or necessary user action. Full draft/status: promotion-alternativeto.md.
 
 
 ## macOS-focused promotion and sourced client comparison - 2026-10-19 CST
 
-- macapps.org: https://macapps.org/submit . Submitted StoneSVN as Free / Open source / Developer Tools, with official site/repository and authorized contact email. Tagline focuses on Apple Silicon and Intel Mac working-copy review, selected commits and text-hunk stashes, and states the SVN CLI dependency. UI confirmed `Thanks — got it.` and `We'll review StoneSVN and publish it if it's a good fit.` Received, awaiting review; not yet a public listing.
-- Open App Scout: https://github.com/tortuvshin/open-apps/pull/389 . One content/records/stonesvn.md record following CONTRIBUTING.md, existing developer-tools / tauri taxonomy, macos/windows/linux and mit values. Includes Mac-specific installation context, external CLI dependency, non-notarized builds, missing Merge/Switch/Blame UI, local stash scope and OrcaSVN source attribution. AI assistance disclosed; self-submission, not an independent endorsement. YAML parsed and taxonomy/title checked. Upstream Submission review bot returned `Verdict: ready`, `grove check: no errors or warnings`, no duplicate, active repository, MIT and valid taxonomy; all three PR checks passed. Human decision still pending; PR attached to chat. Full local draft: promotion-openappscout.md.
+- macapps.org: https://macapps.org/submit . Submitted fkSVN as Free / Open source / Developer Tools, with official site/repository and authorized contact email. Tagline focuses on Apple Silicon and Intel Mac working-copy review, selected commits and text-hunk stashes, and states the SVN CLI dependency. UI confirmed `Thanks — got it.` and `We'll review fkSVN and publish it if it's a good fit.` Received, awaiting review; not yet a public listing.
+- Open App Scout: https://github.com/tortuvshin/open-apps/pull/389 . One content/records/fksvn.md record following CONTRIBUTING.md, existing developer-tools / tauri taxonomy, macos/windows/linux and mit values. Includes Mac-specific installation context, external CLI dependency, non-notarized builds, missing Merge/Switch/Blame UI, local stash scope and OrcaSVN source attribution. AI assistance disclosed; self-submission, not an independent endorsement. YAML parsed and taxonomy/title checked. Upstream Submission review bot returned `Verdict: ready`, `grove check: no errors or warnings`, no duplicate, active repository, MIT and valid taxonomy; all three PR checks passed. Human decision still pending; PR attached to chat. Full local draft: promotion-openappscout.md.
 
-Published https://stonesvn.github.io/en/guides/svn-clients-macos-compared/ . Single workflow comparison of StoneSVN, Cornerstone, SmartSVN, SnailSVN and macSvn, based on official vendor feature pages checked 2026-10-19. Highlights free MIT workspace and selected-text-hunk stashes while accurately crediting Cornerstone's merge/annotations/checkpointing, SmartSVN's branch/annotation/conflict tools and SnailSVN/macSvn Finder integration. No speed, memory, compatibility or feature-parity superiority claim; no cross-client stash interchange claim. Uses source links, a visible project-authored disclosure, specific evaluation questions and switching checklist.
+Published https://github.com/tomkrus007/fkSVN/en/guides/svn-clients-macos-compared/ . Single workflow comparison of fkSVN, Cornerstone, SmartSVN, SnailSVN and macSvn, based on official vendor feature pages checked 2026-10-19. Highlights free MIT workspace and selected-text-hunk stashes while accurately crediting Cornerstone's merge/annotations/checkpointing, SmartSVN's branch/annotation/conflict tools and SnailSVN/macSvn Finder integration. No speed, memory, compatibility or feature-parity superiority claim; no cross-client stash interchange claim. Uses source links, a visible project-authored disclosure, specific evaluation questions and switching checklist.
 
-SEO/GEO implementation: static comparison table with horizontal-scroll wrapper, answer-first text, canonical/Open Graph/Twitter metadata, TechArticle and BreadcrumbList, dedicated directory category and homepage/related-guide links. Per-article editorial dates keep existing guides at 2026-10-18 and new comparison at 2026-10-19. Sitemap now has 12 unique URLs. Site commit b298edc663d6079d03688ff61a146c86aad6c85c, workflow https://github.com/stonesvn/stonesvn.github.io/actions/runs/39144387963 completed successfully. Live comparison HTTP 200, schemas and date confirmed. Static validator passed (5 locales, 15 screenshots); all 4 release-cache/fallback tests passed; all guide H1, internal paths, schema dates and sitemap uniqueness checked. Ignored app preview mirror synchronized. No new search indexing or AI citation result claimed from publishing.
+SEO/GEO implementation: static comparison table with horizontal-scroll wrapper, answer-first text, canonical/Open Graph/Twitter metadata, TechArticle and BreadcrumbList, dedicated directory category and homepage/related-guide links. Per-article editorial dates keep existing guides at 2026-10-18 and new comparison at 2026-10-19. Sitemap now has 12 unique URLs. Site commit b298edc663d6079d03688ff61a146c86aad6c85c, workflow https://github.com/tomkrus007/fkSVN/actions/runs/39144387963 completed successfully. Live comparison HTTP 200, schemas and date confirmed. Static validator passed (5 locales, 15 screenshots); all 4 release-cache/fallback tests passed; all guide H1, internal paths, schema dates and sitemap uniqueness checked. Ignored app preview mirror synchronized. No new search indexing or AI citation result claimed from publishing.
 
 Other Mac channels screened: MacTools requires a reciprocal homepage badge (not submitted/no badge added); MacNative explicitly rejects Tauri-only web interfaces unless substantial native integration qualifies, so not submitted; Bundl requires notarized direct downloads or public Homebrew/Mac App Store distribution, not currently met; OpenTosh unavailable through public fetch; Mac Apps Daily has an explicit submission-means-acceptance of terms and is not submitted. macss maker form requires a 512-square icon and exact 1200x630 cover; website analysis could not fetch the cover. Draft only, no Send app action and no receipt, so not counted as submitted. No Reddit reposts, emails, paid placement or new accounts.
 
-Follow-up automation stonesvn remains active every 12 hours, now explicitly includes the new Mac-focused submissions, AlternativeTo owner-only pending status, Startup Collections and the comparison/directory URLs. Only verified meaningful changes notify.
+Follow-up automation fksvn remains active every 12 hours, now explicitly includes the new Mac-focused submissions, AlternativeTo owner-only pending status, Startup Collections and the comparison/directory URLs. Only verified meaningful changes notify.
 
 Live desktop browser visual review confirmed that the new Mac comparison table, source links and navigation render correctly. A real mobile viewport test was not performed.
 
 
 ## Follow-up audit - 2026-10-26T02:15:45+08:00
 
-- New confirmed change: DevShelf PR https://github.com/RitualDev-Lab/DevShelf/pull/92 is MERGED (2026-10-19 08:24:57 UTC / 16:24:57 CST); issue 91 closed with a bot receipt. Independently fetched all eight shelf files from the public main branch: StoneSVN is present in shelf/cli-tools.json with the correct source URL and description. Source: https://github.com/RitualDev-Lab/DevShelf/blob/main/shelf/cli-tools.json . The PR files endpoint currently returns an empty file list, so the catalog source was checked separately. Public website route /shelf/cli-tools.json returns 404; no dedicated live webpage or search ranking claim is made. This merge and main-branch inclusion are now the notified baseline; do not notify again without another change.
+- New confirmed change: DevShelf PR https://github.com/RitualDev-Lab/DevShelf/pull/92 is MERGED (2026-10-19 08:24:57 UTC / 16:24:57 CST); issue 91 closed with a bot receipt. Independently fetched all eight shelf files from the public main branch: fkSVN is present in shelf/cli-tools.json with the correct source URL and description. Source: https://github.com/RitualDev-Lab/DevShelf/blob/main/shelf/cli-tools.json . The PR files endpoint currently returns an empty file list, so the catalog source was checked separately. Public website route /shelf/cli-tools.json returns 404; no dedicated live webpage or search ranking claim is made. This merge and main-branch inclusion are now the notified baseline; do not notify again without another change.
 - All other logged issue/PR statuses were refreshed through GitHub. Open App Scout PR 389 is still OPEN/unmerged with only the known ready bot comment; not approved. Other catalog PRs are open/unmerged except OSSDrop PR 87, whose newly confirmed merge is recorded below; no newly confirmed rejection.
   - https://github.com/521xueweihan/HelloGitHub/issues/4023 — open, merged=None, comments=0
   - https://github.com/OSSDrop/OSSDrop/pull/87 — closed, merged=2026-10-21T22:07:18Z, comments=1
@@ -358,25 +358,25 @@ Live desktop browser visual review confirmed that the new Mac comparison table, 
   - https://github.com/ruanyf/weekly/issues/12518 — open, merged=None, comments=0
   - https://github.com/serhii-londar/open-source-mac-os-apps/pull/1676 — open, merged=None, comments=0
   - https://github.com/tortuvshin/open-apps/pull/389 — open, merged=None, comments=1
-- Refreshed the nine logged GitHub discussions. The eight standalone showcases have zero comments; the shared tw93 thread was checked for replies to the StoneSVN self-submission rather than interpreting unrelated later posts as StoneSVN feedback. No new community approval confirmed.
-- Public directory checks: macapps.org, Made with Vue.js, TiloBox, Open Source Startups, open-source.store and Startup Collections homepages are reachable but fetched pages did not show StoneSVN. This does not prove rejection or exhaustively establish absence. Public search found no new verified listing. Made with Tauri and LibHunt public HTTP fetches returned 403; LibHunt licence correction remains unverified. AlternativeTo public read failed and owner-only My submissions could not be checked.
+- Refreshed the nine logged GitHub discussions. The eight standalone showcases have zero comments; the shared tw93 thread was checked for replies to the fkSVN self-submission rather than interpreting unrelated later posts as fkSVN feedback. No new community approval confirmed.
+- Public directory checks: macapps.org, Made with Vue.js, TiloBox, Open Source Startups, open-source.store and Startup Collections homepages are reachable but fetched pages did not show fkSVN. This does not prove rejection or exhaustively establish absence. Public search found no new verified listing. Made with Tauri and LibHunt public HTTP fetches returned 403; LibHunt licence correction remains unverified. AlternativeTo public read failed and owner-only My submissions could not be checked.
 - Browser checks blocked: CUA native app reports Mac locked and automatic unlock unavailable; extension navigation also timed out. No credentials or security settings changed. Google Search Console, Bing homepage/all current sitemap URLs, AlternativeTo owner queue and Bing AI Performance were NOT freshly verified. Preserve prior confirmed indexing baselines; no new indexing or AI citations claimed. The user needs to unlock the Mac before browser-dependent checks can resume. No repeat submissions, indexing requests, paid actions, account creation or emails.
 
 
 ### Additional confirmed merge: OSSDrop
 
-OSSDrop PR https://github.com/OSSDrop/OSSDrop/pull/87 merged at 2026-10-21 22:07:18 UTC (2026-10-22 06:07:18 CST). Maintainer riponcm explicitly confirmed acceptance, MIT/OrcaSVN lineage and the 2026-10-22 publishing window, with expected listing https://ossdrop.com/tool/stonesvn . Independently fetched current main data/tools.json and confirmed StoneSVN is present, added=2026-10-22. The maintainer fixed the stale README.en.md docs URL to QUICKSTART.md. Public listing-page fetch currently failed, so main-branch catalog inclusion and maintainer approval are confirmed; live webpage availability and search indexing are not independently confirmed. No claim flow, signup, boost redemption, paid action or repost performed. This merge is now a notified baseline alongside DevShelf; do not repeatedly notify while unchanged.
+OSSDrop PR https://github.com/OSSDrop/OSSDrop/pull/87 merged at 2026-10-21 22:07:18 UTC (2026-10-22 06:07:18 CST). Maintainer riponcm explicitly confirmed acceptance, MIT/OrcaSVN lineage and the 2026-10-22 publishing window, with expected listing https://ossdrop.com/tool/fksvn . Independently fetched current main data/tools.json and confirmed fkSVN is present, added=2026-10-22. The maintainer fixed the stale README.en.md docs URL to QUICKSTART.md. Public listing-page fetch currently failed, so main-branch catalog inclusion and maintainer approval are confirmed; live webpage availability and search indexing are not independently confirmed. No claim flow, signup, boost redemption, paid action or repost performed. This merge is now a notified baseline alongside DevShelf; do not repeatedly notify while unchanged.
 
 
 ## Follow-up audit - 2026-10-26T15:20:58+08:00
 
 Newly verified public visibility (notify once; new baseline):
 
-- AlternativeTo: https://alternativeto.net/software/stonesvn/about/ was successfully read through the unauthenticated web tool, with the complete StoneSVN listing, MIT/Free labels, Windows/Mac/Linux, screenshot, official links and two alternatives. It no longer showed the prior owner-only waiting-for-review banner in that public response. A search result also returned its public About and Alternatives pages. This establishes public listing visibility; exact approval time and the authenticated My submissions status could not be checked because the Mac is locked. A separate direct HTTP request returned 403, so availability varies by client; no attempt to evade a challenge. Do not notify this public listing again while unchanged.
-- OSSDrop: https://ossdrop.com/tool/stonesvn returned HTTP 200 with visible page text naming StoneSVN, its SVN workspace description, MIT licence, source and official website, added 2026-10-22. The visible page has 0 discussion comments. Saved public text was checked, independently of the already-notified merged PR. Some fetch clients returned 403/error, but the successful unauthenticated response included the actual listing body. Public listing confirmed; no paid placement, claim action or badge insertion. Do not repeat this listing notification while unchanged.
+- AlternativeTo: https://alternativeto.net/software/fksvn/about/ was successfully read through the unauthenticated web tool, with the complete fkSVN listing, MIT/Free labels, Windows/Mac/Linux, screenshot, official links and two alternatives. It no longer showed the prior owner-only waiting-for-review banner in that public response. A search result also returned its public About and Alternatives pages. This establishes public listing visibility; exact approval time and the authenticated My submissions status could not be checked because the Mac is locked. A separate direct HTTP request returned 403, so availability varies by client; no attempt to evade a challenge. Do not notify this public listing again while unchanged.
+- OSSDrop: https://ossdrop.com/tool/fksvn returned HTTP 200 with visible page text naming fkSVN, its SVN workspace description, MIT licence, source and official website, added 2026-10-22. The visible page has 0 discussion comments. Saved public text was checked, independently of the already-notified merged PR. Some fetch clients returned 403/error, but the successful unauthenticated response included the actual listing body. Public listing confirmed; no paid placement, claim action or badge insertion. Do not repeat this listing notification while unchanged.
 - Reddit r/svn original post https://www.reddit.com/r/svn/comments/1x96r5k/ now returns the full project introduction and official links to an unauthenticated web read, without the removal-by-filters message seen on submission. Record as original post publicly readable at this check, not proof that every account restriction was lifted or that a moderator endorsed it. No repost or modification. r/SideProject still explicitly shows removed by Reddit filters. r/tauri remains publicly readable. No user comments were exposed in these fetched Reddit pages; comment counts/replies are not conclusively verified.
 
-GitHub: DevShelf and OSSDrop merge states unchanged. Open App Scout 389 retried successfully after a timeout: OPEN, unmerged, one known bot comment, updated 2026-10-18; no human acceptance. VCS PR 4 and macOS catalog PR 1676 also retried: OPEN/unmerged/0 comments. Other logged issues and PRs returned the same baseline. Vite discussion 23825 now has one substantive reply by tal7aouy about fixed dev-server ports, clearScreen, watcher ignore, envPrefix, HMR host, type-checking and the native SVN boundary. This is peer feedback, not an endorsement or listing approval. No external reply or code change made during this monitor. The seven other standalone GitHub showcases still have zero comments; tw93 StoneSVN comment has zero replies.
+GitHub: DevShelf and OSSDrop merge states unchanged. Open App Scout 389 retried successfully after a timeout: OPEN, unmerged, one known bot comment, updated 2026-10-18; no human acceptance. VCS PR 4 and macOS catalog PR 1676 also retried: OPEN/unmerged/0 comments. Other logged issues and PRs returned the same baseline. Vite discussion 23825 now has one substantive reply by tal7aouy about fixed dev-server ports, clearScreen, watcher ignore, envPrefix, HMR host, type-checking and the native SVN boundary. This is peer feedback, not an endorsement or listing approval. No external reply or code change made during this monitor. The seven other standalone GitHub showcases still have zero comments; tw93 fkSVN comment has zero replies.
 
 Directories: searched the submitted directory domains; no additional verified public listing found for Made with Tauri, Made with Vue.js, TiloBox, Open Source Startups, open-source.store, Startup Collections or macapps.org. Reachable fetched homepages alone do not establish rejection or exhaustive absence. Made with Tauri and LibHunt direct requests returned 403; LibHunt licence correction unverified. DevShelf public main catalog inclusion remains the known baseline; no new dedicated live page confirmed.
 

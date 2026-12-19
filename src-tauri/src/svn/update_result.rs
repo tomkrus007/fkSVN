@@ -377,7 +377,7 @@ mod tests {
     fn real_update_lists_actual_changes_and_previews_additions_and_deletions() {
         use std::{fs, process::Command};
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-update-{}-{}",
+            "fksvn-update-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -506,6 +506,8 @@ mod tests {
                 &url,
                 checkout_path,
                 None,
+                None,
+                false,
                 Some(&checkout_progress),
             )
             .await

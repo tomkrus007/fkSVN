@@ -7,7 +7,7 @@ import { sameStatusSnapshot } from '@/utils/statusSnapshot'
 
 const LAST_WORKSPACE_KEY = 'orcasvn-last-workspace'
 const RECENT_WORKSPACES_KEY = 'orcasvn-recent-workspaces'
-const ORGANIZATION_KEY = 'stonesvn-workspace-organization-v1'
+const ORGANIZATION_KEY = 'fksvn-workspace-organization-v1'
 const PROJECT_SUMMARIES_KEY = 'orcasvn-project-summaries'
 type ProjectSummary = { count: number; scannedAt: number }
 

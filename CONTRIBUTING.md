@@ -2,7 +2,7 @@
 
 English | [简体中文](CONTRIBUTING.zh-CN.md)
 
-Thank you for contributing to StoneSVN. Keep changes focused and verifiable, and keep interface semantics consistent with SVN CLI behavior.
+Thank you for contributing to fkSVN. Keep changes focused and verifiable, and keep interface semantics consistent with SVN CLI behavior.
 
 Coding agents must read [AGENTS.md](AGENTS.md), including the release and website completion checklist.
 

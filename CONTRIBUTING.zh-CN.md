@@ -2,7 +2,7 @@
 
 [English](CONTRIBUTING.md) | 简体中文
 
-感谢参与 StoneSVN。请保持改动聚焦、可验证，并确保界面语义与 SVN CLI 行为一致。
+感谢参与 fkSVN。请保持改动聚焦、可验证，并确保界面语义与 SVN CLI 行为一致。
 
 Codex 等代码代理应先阅读 [AGENTS.md](AGENTS.md)，其中记录了发版入口、门禁和官网同步验收要求。
 

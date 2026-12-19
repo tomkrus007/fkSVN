@@ -11,8 +11,8 @@ private struct Snapshot: Decodable {
     let roots: [String: String]
 }
 
-@objc(StoneSVNFinderSync)
-final class StoneSVNFinderSync: FIFinderSync {
+@objc(fkSVNFinderSync)
+final class fkSVNFinderSync: FIFinderSync {
     private let controller = FIFinderSyncController.default()
     private var snapshot = Snapshot(roots: [:])
     private var cacheStamp: Date?
@@ -85,7 +85,7 @@ final class StoneSVNFinderSync: FIFinderSync {
         guard selectedWorkspace() != nil else { return nil }
         let menu = NSMenu()
         let actions: [(String, Selector, String, String)] = [
-            ("Open in StoneSVN", #selector(openWorkspace(_:)), "folder", "↗"),
+            ("Open in fkSVN", #selector(openWorkspace(_:)), "folder", "↗"),
             ("SVN Update…", #selector(openUpdate(_:)), "arrow.down", "↓"),
             ("SVN Commit…", #selector(openCommit(_:)), "arrow.up", "↑"),
             ("SVN Timeline", #selector(openTimeline(_:)), "clock.arrow.circlepath", "◷"),
@@ -144,17 +144,17 @@ final class StoneSVNFinderSync: FIFinderSync {
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             NSWorkspace.shared.open([url], withApplicationAt: application, configuration: .init()) { _, error in
                 if let error = error {
-                    os_log("Finder action failed to open StoneSVN: %{public}d", type: .error, (error as NSError).code)
+                    os_log("Finder action failed to open fkSVN: %{public}d", type: .error, (error as NSError).code)
                 }
             }
         } else if !NSWorkspace.shared.open(url) {
-            os_log("Finder action failed to open StoneSVN", type: .error)
+            os_log("Finder action failed to open fkSVN", type: .error)
         }
     }
 
     private func handoffURL(action: String, root: String) -> URL? {
         var components = URLComponents()
-        components.scheme = "stonesvn-finder"
+        components.scheme = "fksvn-finder"
         components.host = "workspace"
         components.path = "/" + action
         var items = [URLQueryItem(name: "path", value: root)]

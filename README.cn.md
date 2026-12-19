@@ -1,18 +1,18 @@
-# StoneSVN
+# fkSVN
 
-[官方网站](https://stonesvn.github.io)
+[官方网站](https://github.com/tomkrus007/fkSVN)
 
 [English](README.md) | 简体中文 | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-StoneSVN 是采用 MIT 许可证的开源 SVN 桌面客户端，支持 Windows、macOS 和 Linux。围绕「查看变更 → 审阅差异 → 选择提交」组织日常操作，提供多工作副本管理、按目录部分提交和按文本分块贮藏，让 SVN 的日常工作集中在一个工作台中完成。
+fkSVN 是采用 MIT 许可证的开源 SVN 桌面客户端，支持 Windows、macOS 和 Linux。围绕「查看变更 → 审阅差异 → 选择提交」组织日常操作，提供多工作副本管理、按目录部分提交和按文本分块贮藏，让 SVN 的日常工作集中在一个工作台中完成。
 
-StoneSVN 是 [OrcaSVN](https://github.com/wustites/OrcaSVN) 的分支（fork），在其基础上持续开发和改进。感谢 OrcaSVN 的原作者和贡献者提供项目基础。原始 MIT 许可证及版权声明保留于 [LICENSE](LICENSE)。
+fkSVN 是 [OrcaSVN](https://github.com/wustites/OrcaSVN) 的分支（fork），在其基础上持续开发和改进。感谢 OrcaSVN 的原作者和贡献者提供项目基础。原始 MIT 许可证及版权声明保留于 [LICENSE](LICENSE)。
 
 基于 Tauri、Rust 和 Vue 3 构建，调用本机 SVN CLI，保留 SVN 的集中式版本控制语义。
 
-[下载安装包](https://github.com/firzen/StoneSVN/releases) · [快速使用](QUICKSTART.zh-CN.md) · [用户手册](docs/user-guide.zh-CN.md) · [与 Cornerstone 的功能对照](#与-cornerstone-的功能对照)
+[下载安装包](https://github.com/tomkrus007/fkSVN/releases) · [快速使用](QUICKSTART.zh-CN.md) · [用户手册](docs/user-guide.zh-CN.md) · [与 Cornerstone 的功能对照](#与-cornerstone-的功能对照)
 
-![StoneSVN 软件界面](docs/images/screenshots/zh-CN-workspace-light.png)
+![fkSVN 软件界面](docs/images/screenshots/zh-CN-workspace-light.png)
 
 当前源码的开发界面，2026-10-18 更新，包含当日工作台样式与项目入口调整；使用虚构项目、路径和差异数据，不含真实仓库或个人信息。[深色主题](docs/images/screenshots/zh-CN-workspace-dark.png)。
 
@@ -34,9 +34,9 @@ Git 工作区支持选中文件提交并上传、fetch/merge 更新、冲突恢�
 
 ## 与 Cornerstone 的功能对照
 
-StoneSVN 适合以工作副本审阅、选择提交和临时保存修改为主的日常工作，尤其适用于同时使用多个操作系统的团队。涉及分支合并或逐行作者注释时，需要结合其他 SVN 工具。
+fkSVN 适合以工作副本审阅、选择提交和临时保存修改为主的日常工作，尤其适用于同时使用多个操作系统的团队。涉及分支合并或逐行作者注释时，需要结合其他 SVN 工具。
 
-| 能力 | StoneSVN 当前实现 | Cornerstone 4 官方介绍 |
+| 能力 | fkSVN 当前实现 | Cornerstone 4 官方介绍 |
 | --- | --- | --- |
 | 平台 | Windows、macOS、Linux | macOS |
 | 工作副本与提交 | 多项目栏、状态分类、按文件／目录选择提交 | 工作副本浏览、提交时审阅差异 |
@@ -47,23 +47,23 @@ StoneSVN 适合以工作副本审阅、选择提交和临时保存修改为主�
 
 对照依据：[Cornerstone 官方功能介绍](https://cornerstone.assembla.com/)与 [Shelving／Checkpointing 指南](https://cornerstone.assembla.com/cornerstone/helpbook/pages/working/shelving.html)，核对日期为 2026-10-17。以上为公开文档与当前源码的功能对照，未进行两款客户端的性能实测。
 
-StoneSVN 的「追溯」目前提供文件提交历史，不提供逐行 Blame；图片预览不等同于图片差异比较。本地贮藏基于应用保存的补丁与未跟踪文件内容，不与 SVN 原生 Shelf 互通，也不提供 Cornerstone 式的多版本 Checkpoint 管理。
+fkSVN 的「追溯」目前提供文件提交历史，不提供逐行 Blame；图片预览不等同于图片差异比较。本地贮藏基于应用保存的补丁与未跟踪文件内容，不与 SVN 原生 Shelf 互通，也不提供 Cornerstone 式的多版本 Checkpoint 管理。
 
-Switch 和通用 Merge 目前需使用其他 SVN 客户端或命令行完成，再回到 StoneSVN 刷新。冲突项目提供工作区只读预览与双栏对比，可逐段选择文本、编辑结果或确认属性值；文件的编辑／删除树冲突可选择保留或删除，其他树冲突及无法读取的内容需手动处理。属性页支持受控项目的重命名、移动、安排删除和目录递归还原；重命名、移动和安排删除仍需提交。工作区仓库信息下可迁移同一仓库的地址。
+Switch 和通用 Merge 目前需使用其他 SVN 客户端或命令行完成，再回到 fkSVN 刷新。冲突项目提供工作区只读预览与双栏对比，可逐段选择文本、编辑结果或确认属性值；文件的编辑／删除树冲突可选择保留或删除，其他树冲突及无法读取的内容需手动处理。属性页支持受控项目的重命名、移动、安排删除和目录递归还原；重命名、移动和安排删除仍需提交。工作区仓库信息下可迁移同一仓库的地址。
 
 ## 安装
 
-从 [GitHub Releases](https://github.com/firzen/StoneSVN/releases) 下载 Windows、macOS 或 Linux 安装包。
+从 [GitHub Releases](https://github.com/tomkrus007/fkSVN/releases) 下载 Windows、macOS 或 Linux 安装包。
 
 macOS 安装包按芯片类型区分：Intel Mac 选择文件名含 `x64` 的 DMG；M 系列 Mac 选择 `aarch64`。可在「关于本机」确认芯片类型。
 
-macOS 版本采用免费的 Ad-hoc 签名，未经过苹果公证。将 StoneSVN 拖入「应用程序」后，首次打开若被阻止，请进入「系统设置 → 隐私与安全性 → 仍要打开」，再确认「打开」。公司管理的 Mac 可能需要 IT 放行。详见 [macOS 构建与分发说明](docs/macos-distribution.zh-CN.md)。
+macOS 版本采用免费的 Ad-hoc 签名，未经过苹果公证。将 fkSVN 拖入「应用程序」后，首次打开若被阻止，请进入「系统设置 → 隐私与安全性 → 仍要打开」，再确认「打开」。公司管理的 Mac 可能需要 IT 放行。详见 [macOS 构建与分发说明](docs/macos-distribution.zh-CN.md)。
 
 正式安装包内置 SVN。设置了自定义路径时使用该路径。留空时优先使用内置 SVN，启动失败后尝试系统 SVN。「设置」显示当前来源、路径和版本。
 
 ## 快速开始
 
-1. 打开 StoneSVN，从项目栏底部选择「添加本地副本」打开已有工作副本，或选择「添加远程副本」检出仓库。
+1. 打开 fkSVN，从项目栏底部选择「添加本地副本」打开已有工作副本，或选择「添加远程副本」检出仓库。
 2. 在工作区按「变更、未跟踪、冲突、缺失」筛选文件。
 3. 选择文件查看 Diff，确认后进入 Commit 页面提交。
 4. 提交前先执行 Update，并优先解决冲突。
@@ -85,7 +85,7 @@ macOS 版本采用免费的 Ad-hoc 签名，未经过苹果公证。将 StoneSVN
 
 不带 `/` 的名称匹配任意层级；带 `/` 的路径从各工作副本根目录匹配。`*` 不跨目录，`?` 匹配单个字符，`**` 可跨目录；匹配目录时包含全部子项，不支持 `!` 取反。
 
-这是 StoneSVN 的应用级过滤，不会修改 SVN 的 `svn:ignore` 或 `svn:global-ignores` 属性。默认规则仅匹配 `.gitignore` 文件本身，不读取其内容。加入版本控制与提交时也会检查过滤范围；递归添加的目录若包含过滤项，会提示逐项添加或调整规则。
+这是 fkSVN 的应用级过滤，不会修改 SVN 的 `svn:ignore` 或 `svn:global-ignores` 属性。默认规则仅匹配 `.gitignore` 文件本身，不读取其内容。加入版本控制与提交时也会检查过滤范围；递归添加的目录若包含过滤项，会提示逐项添加或调整规则。
 
 ### 属性、导出与文件历史
 
@@ -93,7 +93,7 @@ macOS 版本采用免费的 Ad-hoc 签名，未经过苹果公证。将 StoneSVN
 
 选中文件后可进入「追溯」查看分页历史，双击记录查看差异。属性页还支持将没有本地修改的受控文件恢复到指定版本；恢复结果是本地修改，检查后再提交。编辑属性与安排删除同样需要另行提交。
 
-![StoneSVN 属性浏览与文件操作](docs/images/screenshots/zh-CN-properties.png)
+![fkSVN 属性浏览与文件操作](docs/images/screenshots/zh-CN-properties.png)
 
 同一组虚构数据的属性页。[深色主题](docs/images/screenshots/zh-CN-properties-dark.png)。
 
@@ -129,7 +129,7 @@ npm run check
 
 详细环境配置和常见问题见 [SETUP.md](SETUP.zh-CN.md)，贡献约定见 [CONTRIBUTING.md](CONTRIBUTING.zh-CN.md)。
 
-当前正式版本为 **1.10.1**，更新内容见 [发布说明](docs/releases/v1.10.1.zh-CN.md)。正式发布步骤见 [发布流程](docs/releasing.zh-CN.md)，候选版本见 [预发布说明](docs/prerelease.zh-CN.md)，与 v0.6.2 的性能对照及测量边界见 [性能基准](docs/workspace-startup-benchmark.zh-CN.md)。
+当前正式版本为 **1.0.0**，更新内容见 [发布说明](docs/releases/v1.0.0.zh-CN.md)。正式发布步骤见 [发布流程](docs/releasing.zh-CN.md)，候选版本见 [预发布说明](docs/prerelease.zh-CN.md)，与 v0.6.2 的性能对照及测量边界见 [性能基准](docs/workspace-startup-benchmark.zh-CN.md)。
 
 ## 项目结构
 

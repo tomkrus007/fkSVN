@@ -6,7 +6,7 @@ const release = JSON.parse(fs.readFileSync(path.join(root, 'source/release.json'
 for (const lang of ['en', 'zh-CN', 'zh-TW', 'ja', 'ko']) {
   const html = fs.readFileSync(path.join(root, lang, 'index.html'), 'utf8')
   assert.ok(html.includes(`<html lang="${lang}">`))
-  assert.ok(html.includes(`https://stonesvn.github.io/${lang}/`))
+  assert.ok(html.includes(`https://github.com/tomkrus007/fkSVN/${lang}/`))
   assert.ok(html.includes('id="release-notes"'))
   assert.ok(html.includes(release.tag))
   assert.ok(html.includes(`"softwareVersion":"${release.version}"`))

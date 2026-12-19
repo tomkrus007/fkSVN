@@ -2,11 +2,11 @@
   <div class="fork-shell">
     <header class="fork-toolbar">
       <div class="toolbar-brand">
-        <button class="brand-button" aria-label="StoneSVN" :disabled="workspaceStore.operationBusy" @click="navigateTo('workspace')">
+        <button class="brand-button" aria-label="fkSVN" :disabled="workspaceStore.operationBusy" @click="navigateTo('workspace')">
           <span class="brand-mark">
             <img src="/stone.svg" alt="" aria-hidden="true" />
           </span>
-          <span class="brand-name">StoneSVN</span>
+          <span class="brand-name">fkSVN</span>
         </button>
       </div>
       <nav class="toolbar-actions" :aria-label="$t('workspace.application')">
@@ -16,6 +16,9 @@
         </button>
         <button class="tool-button" :class="{ active: routeName === 'log' }" :aria-current="routeName === 'log' ? 'page' : undefined" :title="$t('menu.log')" :disabled="workspaceStore.operationBusy" @click="navigateTo('log')">
           <el-icon><GitBranch /></el-icon><span>{{ $t('menu.log') }}</span>
+        </button>
+        <button class="tool-button" :class="{ active: routeName === 'repository' }" :aria-current="routeName === 'repository' ? 'page' : undefined" :title="$t('menu.repository')" :aria-label="$t('menu.repository')" :disabled="workspaceStore.operationBusy" @click="navigateTo('repository')">
+          <el-icon><List /></el-icon><span>{{ $t('menu.repository') }}</span>
         </button>
         <button class="tool-button" :class="{ active: routeName === 'properties' }" :aria-current="routeName === 'properties' ? 'page' : undefined" :title="$t('properties.title')" :disabled="workspaceStore.operationBusy" @click="navigateTo('properties')">
           <el-icon><PropertyIcon /></el-icon><span>{{ $t('properties.title') }}</span>
@@ -145,6 +148,7 @@
         <div class="project-add-actions">
           <button class="project-add" :disabled="workspaceStore.operationBusy" @click="addProject"><el-icon><Plus /></el-icon><span>{{ $t('workspace.addWorkingCopy') }}</span></button>
           <button class="project-add" :aria-current="routeName === 'checkout' ? 'page' : undefined" :disabled="workspaceStore.operationBusy" @click="navigateTo('checkout')"><el-icon><Download /></el-icon><span>{{ $t('workspace.addRemoteCopy') }}</span></button>
+          <button class="project-add" :aria-current="routeName === 'repository' ? 'page' : undefined" :title="$t('repository.browseRemote')" :aria-label="$t('repository.browseRemote')" :disabled="workspaceStore.operationBusy" @click="navigateTo('repository')"><el-icon><List /></el-icon><span>{{ $t('repository.browseRemote') }}</span></button>
         </div>
         <div class="sidebar-resizer" role="separator" aria-orientation="vertical" :aria-label="$t('workspace.resizeProjects')" :aria-valuenow="sidebarWidth" :aria-valuemin="200" :aria-valuemax="360" tabindex="0" @pointerdown="startSidebarResize" @keydown.left.prevent="resizeSidebar(sidebarWidth - 8)" @keydown.right.prevent="resizeSidebar(sidebarWidth + 8)"></div>
       </aside>
@@ -257,7 +261,7 @@ const incomingTitle = computed(() => {
 const refreshCurrentView = async () => {
   const path = workspaceStore.currentPath
   try {
-    if (routeName.value === 'properties') await routeView.value?.refresh?.()
+    if (routeName.value === 'properties' || routeName.value === 'repository') await routeView.value?.refresh?.()
     else await refreshStatus()
   } finally {
     if (routeName.value === 'properties' && path && workspaceStore.currentPath === path) void incoming.check(path, true, true)
@@ -325,7 +329,7 @@ const handleGroupCommand = (id: string, command: string) => {
   } catch (error) { ElMessage.error(String(error)) }
 }
 
-const repositoryRevision = computed(() => workspaceStore.svnInfo ? revisionText(workspaceStore.svnInfo.revision) : 'StoneSVN')
+const repositoryRevision = computed(() => workspaceStore.svnInfo ? revisionText(workspaceStore.svnInfo.revision) : 'fkSVN')
 
 const routeName = computed(() => String(route.name || 'workspace'))
 const currentRouteTitle = computed(() => {
@@ -503,7 +507,7 @@ if (onMac) {
 }
 
 onMounted(async () => {
-  window.addEventListener('stonesvn-git-runtime-required', requestGitRuntime)
+  window.addEventListener('fksvn-git-runtime-required', requestGitRuntime)
   window.addEventListener('keydown', handleRefreshShortcut, true)
   window.addEventListener('focus', checkIncomingSilently)
   document.addEventListener('visibilitychange', checkIncomingSilently)
@@ -536,7 +540,7 @@ onMounted(async () => {
 onUnmounted(() => {
   disposed = true
   stopFinderListener?.()
-  window.removeEventListener('stonesvn-git-runtime-required', requestGitRuntime)
+  window.removeEventListener('fksvn-git-runtime-required', requestGitRuntime)
   window.removeEventListener('keydown', handleRefreshShortcut, true)
   window.removeEventListener('focus', checkIncomingSilently)
   document.removeEventListener('visibilitychange', checkIncomingSilently)
@@ -980,6 +984,7 @@ onUnmounted(() => {
 }
 
 .route-content :deep(.checkout-view),
+.route-content :deep(.repository-view),
 .route-content :deep(.commit-view),
 .route-content :deep(.update-view),
 .route-content :deep(.settings-view),
@@ -1010,6 +1015,7 @@ onUnmounted(() => {
 }
 
 .route-content :deep(.checkout-view),
+.route-content :deep(.repository-view),
 .route-content :deep(.commit-view),
 .route-content :deep(.update-view),
 .route-content :deep(.settings-view) {
@@ -1022,7 +1028,12 @@ onUnmounted(() => {
   flex-direction: column;
 }
 
+.route-content :deep(.repository-view) {
+  flex-direction: column;
+}
+
 .route-content :deep(.checkout-card),
+.route-content :deep(.repository-card),
 .route-content :deep(.commit-card),
 .route-content :deep(.update-card),
 .route-content :deep(.settings-card) {
@@ -1034,6 +1045,7 @@ onUnmounted(() => {
 }
 
 .route-content :deep(.checkout-card > .el-card__body),
+.route-content :deep(.repository-card > .el-card__body),
 .route-content :deep(.commit-card > .el-card__body),
 .route-content :deep(.update-card > .el-card__body),
 .route-content :deep(.settings-card > .el-card__body) {

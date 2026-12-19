@@ -390,7 +390,7 @@ mod tests {
             return;
         }
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-markdown-preview-{}-{}",
+            "fksvn-markdown-preview-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

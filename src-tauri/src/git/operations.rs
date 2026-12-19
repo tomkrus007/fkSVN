@@ -71,7 +71,7 @@ async fn upload(path: &Path, state: &mut State) -> Result<String, String> {
         return Err("Remote URL changed; pending upload retained".into());
     }
     if active_branch != p.branch || active_remote != p.remote || active_target != p.target {
-        return Err("Tracking branch changed outside StoneSVN; pending upload retained".into());
+        return Err("Tracking branch changed outside fkSVN; pending upload retained".into());
     }
     if !p.index_reconciled {
         let head = run(path, &["rev-parse", "--verify", "HEAD"])
@@ -95,7 +95,7 @@ async fn upload(path: &Path, state: &mut State) -> Result<String, String> {
             )
             .await?;
         } else if head != p.commit {
-            return Err("HEAD changed outside StoneSVN; recovery retained".into());
+            return Err("HEAD changed outside fkSVN; recovery retained".into());
         }
         let mut reset = vec!["reset", "-q", "HEAD", "--"];
         reset.extend(p.files.iter().map(String::as_str));
@@ -110,7 +110,7 @@ async fn upload(path: &Path, state: &mut State) -> Result<String, String> {
         || target != p.target
         || run(path, &["rev-parse", "HEAD"]).await? != p.commit
     {
-        return Err("Repository changed outside StoneSVN; pending upload retained. Review its exact commit before continuing".into());
+        return Err("Repository changed outside fkSVN; pending upload retained. Review its exact commit before continuing".into());
     }
     let before = remote_head(path, &remote, &target).await?;
     if before != p.commit {
@@ -151,7 +151,7 @@ pub async fn submit(path: &Path, files: &[String], message: &str) -> Result<Stri
     }
     if state.pending.is_some() {
         let result = upload(&path, &mut state).await;
-        let _ = fs::remove_file(git_path(&path, "stonesvn-index").await?);
+        let _ = fs::remove_file(git_path(&path, "fksvn-index").await?);
         return result;
     }
     valid_files(files)?;
@@ -180,10 +180,10 @@ pub async fn submit(path: &Path, files: &[String], message: &str) -> Result<Stri
         .unwrap_or_default();
     let base = remote_head(&path, &remote, &target).await?;
     if base != head && !(base.is_empty() && server_contains(&path, &remote, &head).await?) {
-        return Err("HEAD differs from the server. Update or publish external commits outside StoneSVN first; no extra commits will be uploaded".into());
+        return Err("HEAD differs from the server. Update or publish external commits outside fkSVN first; no extra commits will be uploaded".into());
     }
     // A private index preserves another tool's staging area and excludes it from this commit.
-    let index = git_path(&path, "stonesvn-index").await?;
+    let index = git_path(&path, "fksvn-index").await?;
     if index.exists() {
         // A crash before journaling never moved HEAD. Retain the private snapshot, then retry.
         let stamp = std::time::SystemTime::now()
@@ -279,7 +279,7 @@ pub async fn update(path: &Path, action: &str) -> Result<String, String> {
         let base = run(&path, &["rev-parse", "HEAD"]).await?;
         if let Some(p) = &state.pending {
             if p.commit != base {
-                return Err("HEAD changed outside StoneSVN".into());
+                return Err("HEAD changed outside fkSVN".into());
             }
         }
         let dirty = !run(&path, &["status", "--porcelain", "--untracked-files=all"])
@@ -287,7 +287,7 @@ pub async fn update(path: &Path, action: &str) -> Result<String, String> {
             .is_empty();
         let incoming = run(&path, &["rev-parse", "@{upstream}"]).await?;
         let marker = format!(
-            "StoneSVN-recovery-{}-{}",
+            "fkSVN-recovery-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1010,7 +1010,7 @@ async fn abort_restoration(path: &Path, state: &mut State) -> Result<String, Str
     let backup = if let Some(backup) = &recovery.backup {
         PathBuf::from(backup)
     } else {
-        let backup = git_path(path, &format!("stonesvn-abort-{}", recovery.marker)).await?;
+        let backup = git_path(path, &format!("fksvn-abort-{}", recovery.marker)).await?;
         fs::create_dir_all(&backup).map_err(|e| e.to_string())?;
         let output =
             fs::File::create(backup.join("working-tree.tar")).map_err(|e| e.to_string())?;
@@ -1102,7 +1102,7 @@ async fn checked_merge_result(path: &Path, recovery: &Update) -> Result<String, 
             return Ok(head);
         } else {
             return Err(
-                "HEAD changed outside StoneSVN during recovery; pending upload retained".into(),
+                "HEAD changed outside fkSVN during recovery; pending upload retained".into(),
             );
         }
     }
@@ -1123,7 +1123,7 @@ async fn remote_identity(path: &Path, remote: &str) -> Result<String, String> {
     let fetch = run(path, &["remote", "get-url", remote]).await?;
     let push = run(path, &["remote", "get-url", "--push", "--all", remote]).await?;
     if push.lines().count() != 1 || push != fetch {
-        return Err("StoneSVN requires one identical fetch and push URL so the receiving server can be verified".into());
+        return Err("fkSVN requires one identical fetch and push URL so the receiving server can be verified".into());
     }
     Ok(format!("{:x}", Sha256::digest(fetch.as_bytes())))
 }

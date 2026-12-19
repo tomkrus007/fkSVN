@@ -16,7 +16,7 @@ function readNotes(tag, root = process.cwd()) {
   return notes
 }
 function createManifest(tag, release, sha, notes) {
-  const url = `https://github.com/firzen/StoneSVN/releases/tag/${tag}`
+  const url = `https://github.com/tomkrus007/fkSVN/releases/tag/${tag}`
   if (release.tag_name !== tag || release.draft || release.prerelease || release.html_url !== url || !/^\d{4}-\d\d-\d\dT/.test(release.published_at || '') || !/^[a-f0-9]{40}$/.test(sha)) {
     throw new Error('Website sync requires a published stable release and exact source SHA')
   }

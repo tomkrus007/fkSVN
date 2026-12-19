@@ -4,10 +4,10 @@ const { execFileSync } = require('node:child_process')
 const version = require('../package.json').version
 const output = path.resolve('release-assets')
 const expected = {
-  'ubuntu-22.04': [`StoneSVN_${version}_amd64.AppImage`, `StoneSVN_${version}_amd64.deb`, `StoneSVN-${version}-1.x86_64.rpm`],
-  'windows-latest': [`StoneSVN_${version}_x64-setup.exe`, `StoneSVN_${version}_x64_en-US.msi`],
-  'macos-15': [`StoneSVN_${version}_aarch64.dmg`, 'StoneSVN_aarch64.app.tar.gz'],
-  'macos-15-intel': [`StoneSVN_${version}_x64.dmg`, 'StoneSVN_x64.app.tar.gz'],
+  'ubuntu-22.04': [`fkSVN_${version}_amd64.AppImage`, `fkSVN_${version}_amd64.deb`, `fkSVN-${version}-1.x86_64.rpm`],
+  'windows-latest': [`fkSVN_${version}_x64-setup.exe`, `fkSVN_${version}_x64_en-US.msi`],
+  'macos-15': [`fkSVN_${version}_aarch64.dmg`, 'fkSVN_aarch64.app.tar.gz'],
+  'macos-15-intel': [`fkSVN_${version}_x64.dmg`, 'fkSVN_x64.app.tar.gz'],
 }
 function verify(names, wanted) {
   if (names.length !== wanted.length || wanted.some(name => !names.includes(name))) {
@@ -42,7 +42,7 @@ if (require.main === module) {
     const bundle = path.join('src-tauri/target', target, 'release/bundle')
     for (const name of wanted) {
       if (name.endsWith('.app.tar.gz')) {
-        execFileSync('tar', ['-czf', path.join(output, name), '-C', path.join(bundle, 'macos'), 'StoneSVN.app'])
+        execFileSync('tar', ['-czf', path.join(output, name), '-C', path.join(bundle, 'macos'), 'fkSVN.app'])
       } else {
         const matches = walk(bundle).filter(file => path.basename(file) === name)
         if (matches.length !== 1) throw new Error(`Expected one ${name}, found ${matches.length}`)

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Remove the `stonesvn` link once the binary it points to is gone (skips upgrades).
-if [ -L /usr/bin/stonesvn ] && [ ! -e /usr/bin/StoneSVN ]; then
-  rm -f /usr/bin/stonesvn
+# Remove the `fksvn` link once the binary it points to is gone (skips upgrades).
+if [ -L /usr/bin/fksvn ] && [ ! -e /usr/bin/fkSVN ]; then
+  rm -f /usr/bin/fksvn
 fi
 exit 0

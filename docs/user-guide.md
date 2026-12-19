@@ -1,4 +1,4 @@
-# StoneSVN user guide
+# fkSVN user guide
 
 English | [简体中文](user-guide.zh-CN.md)
 
@@ -16,6 +16,7 @@ This guide covers checkout, reviewing changes, committing, updating, and browsin
 - [Get remote updates](#get-remote-updates)
 - [Compare changes](#compare-changes)
 - [Browse commit history](#browse-commit-history)
+- [Browse remote repositories](#browse-remote-repositories)
 - [Stash unfinished changes](#stash-unfinished-changes)
 - [Trace file history](#trace-file-history)
 - [Settings and display](#settings-and-display)
@@ -24,9 +25,9 @@ This guide covers checkout, reviewing changes, committing, updating, and browsin
 
 ## Getting started
 
-### Prepare StoneSVN and SVN
+### Prepare fkSVN and SVN
 
-Download the appropriate [StoneSVN installer](https://github.com/firzen/StoneSVN/releases) and start the application. Official installers include SVN. Keep SVN Executable blank to use bundled SVN with system fallback, or enter the path to a specific executable. Prepare the repository URL and required access permissions before connecting.
+Download the appropriate [fkSVN installer](https://github.com/tomkrus007/fkSVN/releases) and start the application. Official installers include SVN. Keep SVN Executable blank to use bundled SVN with system fallback, or enter the path to a specific executable. Prepare the repository URL and required access permissions before connecting.
 
 ### Open an existing local project
 
@@ -45,6 +46,8 @@ Select Add Remote Copy to open Checkout:
 | Field | Value |
 | --- | --- |
 | Repository URL | The team's address, such as `https://svn.example.com/repo/trunk`. |
+| Username | Optional; only needed when the server requires authentication. A successful connection is remembered for next time. |
+| Password | Optional; a successful connection is remembered locally by the app; passwords are never written to settings, localStorage or SVN's credential cache. |
 | Destination | A dedicated local directory, preferably new. |
 | Revision | Empty for the latest revision, or a historical revision number. |
 
@@ -52,6 +55,7 @@ Select Add Remote Copy to open Checkout:
 - Scroll up to pause automatic scrolling. Select Jump to latest to resume. Recent entries remain available after cancellation or failure.
 - Right-click a project and select Copy URL to copy its working copy’s SVN URL to the system clipboard.
 - Paste a repository URL and enter a destination to start checkout directly. Browse remains available for selecting a subdirectory.
+- Enter optional Username and Password credentials in the inline fields beside Repository URL. Only fill them in when the repository requires authentication. A successful checkout or repository browse connection is added to the Saved connections list on the Repository page, where you can select it later to reuse the saved credentials without entering them again; other manually entered credentials stay in memory for the current run only. If the server requires authentication and no credentials are filled in, the page shows an authentication-required message; if the credentials are rejected, it shows an authentication-failed message. Authentication messages appear directly on the page.
 
 Start checkout and wait for the result. On failure, read the error before checking the URL, permissions, network, and destination. Checkout retrieves files; opening a workspace uses files already checked out.
 
@@ -61,7 +65,7 @@ From v1.5.1, Checkout, Update, and Commit show status, elapsed time, and Cancel,
 
 1. Open the workspace and obtain remote changes in Update.
 2. Edit files in your editor.
-3. Return to StoneSVN, refresh, and select files to inspect diffs.
+3. Return to fkSVN, refresh, and select files to inspect diffs.
 4. Open Commit, verify the selected scope, and write a message.
 5. Commit, then inspect the output and refreshed file list on the same page. Open Workspace as needed to check remaining changes.
 
@@ -224,6 +228,63 @@ To export a revision, choose **Export this revision's changes** in the details a
 
 If no records match, check filters or reset. Uncommitted edits appear in the workspace rather than the timeline.
 
+## Browse remote repositories
+
+The Repository page provides read-only browsing of a remote SVN repository and lets you export or check out individual directories.
+
+### Open a repository
+
+- Select **Repository** in the top toolbar, or **Browse remote repository** at the bottom of the project sidebar.
+- Enter a repository URL (repository root or a subdirectory) and optionally a revision. Leave Revision empty for the latest revision; otherwise enter a non-negative integer.
+- Select Open or press Enter. The last successfully opened URL is remembered and filled in next time, but nothing loads until you select Open or press Enter.
+- Username/password authentication is supported for `http://`, `https://`, and `svn://` repositories. The page provides optional inline Username and Password fields next to the repository URL. Enter them only when the server requires authentication. After a successful open, the connection is added to the **Saved connections** selector on the Repository page. Select a saved connection to fill its URL; leave username and password blank to use its saved credentials without re-entering the password. Use **Forget connection** to remove it from the list; other manually entered credentials stay in memory for this run only. If the server requires authentication and none are filled in, the page shows an authentication-required message; if the entered credentials are rejected, it shows an authentication-failed message; messages appear directly on the page. TLS or certificate failures use the same prompts and remembered-server settings as other connection pages. See Settings and display.
+
+### Browse contents
+
+- The left directory tree lists directories only and loads subdirectories on demand when expanded. Its root is the repository root.
+- The right table lists the current directory's entries with name, kind, size, last changed revision, author, and time. Select column headers to sort. Double-click a directory to enter it; double-clicking a file does nothing.
+- Use the breadcrumbs, Parent, and Refresh to switch directories or reload. You cannot navigate above the repository root.
+- Use Copy current URL next to the breadcrumbs or Copy URL in the context menu to copy the full URL.
+- Right-clicking selects the entry without changing the current directory contents.
+
+### Export or check out from the context menu
+
+Right-click a directory in the tree or table:
+
+| Menu item | Result |
+| --- | --- |
+| Export… | Download the directory as plain files without `.svn` metadata. |
+| Checkout… | Create a working copy with `.svn` metadata that can be opened as a workspace. |
+| Copy URL | Copy the full URL to the clipboard. |
+
+Right-click a file to see Export… and Copy URL. Checkout is disabled for files in this phase because single-file sparse checkout is not supported; use Export for files.
+
+Both dialogs show the read-only source URL and let you set a revision (defaults to the current viewed revision), a target directory, a depth, and whether to ignore externals:
+
+- **Depth**: All (default), Immediates only, Files only, or This directory only.
+- **Ignore externals**: skip `svn:externals` definitions; unchecked by default.
+- **Target directory**: required. Select Browse… to choose a parent directory and fill in the URL's last segment as the target name. The last used parent directory may be prefilled.
+
+Export:
+
+- Downloads files and directories only and does not create `.svn`.
+- The target must not exist yet; existing paths, including empty directories, are never overwritten.
+- On success, select Open folder to open the destination in the file manager, or select Close.
+
+Checkout:
+
+- Creates a working copy with `.svn`. The target must not exist or must be an empty directory; a non-empty directory or existing file is rejected.
+- On success, select Open workspace to load the working copy and enter the workspace, or continue browsing or close. Successful checkouts are registered as recent workspaces.
+- If the working copy is locked, select Clean up and retry to clean up the target and retry with the same settings.
+- Cancelling stops the SVN process and keeps partial results; inspect the target directory before retrying.
+
+### Safety and limitations
+
+- Existing targets are never overwritten; the target is validated in the interface and again before SVN runs.
+- You cannot close the dialog or leave the page while a transfer is running.
+- This phase does not support committing, deleting, renaming, or single-file checkout in the repository browser; it is read-only browsing plus directory export and checkout.
+- The Checkout page still accepts a pasted repository URL for direct checkout and offers its simplified subdirectory picker. Use the Repository page to browse repository contents and right-click directories to export or check out.
+
 ## Stash unfinished changes
 
 Stashes interrupt and resume a task. They are stored locally by working-copy path, not committed or shared with teammates.
@@ -263,6 +324,7 @@ Choose or enter a file in Trace and load its revisions, authors, dates, and mess
 | Theme | Light, Dark, or System. |
 | SVN executable | Empty for bundled SVN with system fallback, or a custom executable path. |
 | Remembered servers | Inspect/remove saved TLS or certificate exceptions. |
+| SVN accounts | Add, edit, or remove credentials. Successfully browsed/checked-out connections are also listed in the Repository page's Saved connections selector; adding and editing use an inline form on the page. |
 | Default encoding | UTF-8, GBK, or GB2312 for decoding; does not rewrite file encodings. |
 | File filtering | Global rules, one per line, disabled by default; initial rule is `.gitignore`. |
 
@@ -276,13 +338,15 @@ Filtering reads Settings rules, not `.gitignore` content. The initial rule hides
 
 Add and Commit recheck rules. A recursive add containing filtered items is blocked before adding and identifies the path. Directory deletion, replacement, copy, or move is blocked when its required scope cannot be safely split. Other SVN clients do not read these rules.
 
-HTTP(S) authentication failures open a username/password dialog. When the repository URL contains a username, that account is prefilled and fixed. Entered credentials stay in memory for the current session only; restart requires signing in again. Passwords are passed to SVN through standard input and are not saved in settings or the SVN credential cache. Existing server-specific TLS and certificate exceptions still apply. Cancelling stops the operation; if credentials are rejected, correct them on the next manual attempt. Background update checks do not open authentication dialogs.
+Username/password authentication is supported for `http://`, `https://`, and `svn://` repositories. `svn+ssh://` relies on the system SSH agent, keys, and `~/.ssh/config` and does not use SVN password credentials; `file://` needs no authentication. The Checkout and Repository pages provide optional inline Username and Password fields next to the repository URL, and **Settings → SVN accounts** lets you add, edit, or remove credentials with an inline form on the page. Enter credentials only when the repository requires authentication. If the server requires authentication and none are filled in, the page displays an authentication-required message; if the entered credentials are rejected, it displays an authentication-failed message. When the repository URL contains a username, that account is used.
+
+Credentials are isolated by protocol, host, port, and explicit account. Manually added accounts stay only in memory for the current run; a connection that successfully browses a repository or completes checkout is saved in the app's private configuration file (`svn-remembered-connections.json`, user-only permissions on Unix) and appears in the Repository page's Saved connections list on startup, so you can select it and reuse the saved credentials without re-entering them. Passwords are never written to settings, localStorage, or SVN's credential cache; use Forget connection in the list or remove the account in Settings to delete a saved connection. Do not include a password in a repository URL. Existing server-specific TLS and certificate exceptions still apply. Cancelling stops the operation and preserves the original error. Rejected credentials are not retried automatically; correct them in the inline fields or Settings and try again manually. Mutating operations (Checkout, Commit, Switch, Merge, Relocate, Export URL, Update, and similar) still perform a read-only connection preflight first; a failed mutation is never repeated automatically. Background pending-update checks do not prompt for credentials or block waiting for input.
 
 There is no need to preconfigure server compatibility. A TLS handshake failure can prompt for legacy TLS compatibility for the displayed host and port. Certificate validation failure prompts separately for trusting an invalid certificate. Confirmation retries the connection; cancelling retains the error. Authentication failure does not trigger either prompt.
 
 Legacy TLS and expired, self-signed, or mismatched certificate exceptions reduce connection security. Confirm only for trusted servers. Decisions are saved per host/port and restored after restart; remove them from Remembered Servers to revalidate. Previous manual settings migrate automatically.
 
-TLS compatibility uses [OpenSSL process configuration](https://docs.openssl.org/3.5/man5/config/) and requires an OpenSSL-based SVN. Trusting a certificate alone does not lower the TLS security level. Configuration is passed only to matching SVN processes, does not rewrite system configuration, and does not replace authentication. Commit, Checkout, Switch, and Merge perform a read-only connection check first; mutation commands are not automatically repeated after TLS prompts. Replace an older compatibility launcher with the normal `svn` path if needed.
+TLS compatibility uses [OpenSSL process configuration](https://docs.openssl.org/3.5/man5/config/) and requires an OpenSSL-based SVN. Trusting a certificate alone does not lower the TLS security level. Configuration is passed only to matching SVN processes, does not rewrite system configuration, and does not replace authentication. Mutating operations such as Checkout, Commit, Switch, Merge, Relocate, Export URL, and Update perform a read-only connection check first; mutation commands are not automatically repeated after TLS prompts. Replace an older compatibility launcher with the normal `svn` path if needed.
 
 Reduced-motion system preferences reduce animation while preserving loading text. Workspace controls support Tab, arrow keys, Home/End, and Enter on the focused action. This guide does not promise additional global shortcuts.
 
@@ -297,12 +361,13 @@ Reduced-motion system preferences reduce animation while preserving loading text
 | Missing list entries | Check status filters and file filtering, then refresh; unchanged files may be omitted. |
 | Update conflict | Review content, resolve conflicts, mark resolved, and refresh. |
 | Working copy locked | If no SVN command is active, use Cleanup; follow persistent SVN errors. |
-| Authentication/certificate/network error | Check URL, access, network, and team certificates; retain the original error. |
+| Connection timeout | The operation stops after 120 seconds without a server response. Check network, VPN/proxy, firewall, and server availability; wrong credentials normally return an authentication error immediately rather than a timeout. |
+| Authentication/certificate/network error | Check URL, credentials in the page fields or Settings, access, network, and team certificates; retain the original error. |
 | Stash not visible | Return to the creation path; records do not automatically follow moved workspaces. |
 | Garbled text | Check file/default encoding; do not revert to fix display decoding. |
 | Recover after delete/revert | Uncommitted work may not be recoverable through SVN; check backups/editor history. |
 
-Reports should include version, OS, steps, expected/actual results, and the full error, with screenshots if useful. Remove credentials and sensitive URLs/content before sharing. Report through [Issues](https://github.com/firzen/StoneSVN/issues).
+Reports should include version, OS, steps, expected/actual results, and the full error, with screenshots if useful. Remove credentials and sensitive URLs/content before sharing. Report through [Issues](https://github.com/tomkrus007/fkSVN/issues).
 
 ## Feature boundaries
 

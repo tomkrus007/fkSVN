@@ -219,7 +219,7 @@ mod tests {
             ("log", false),
             ("", false),
             ("", true),
-            ("nonexistent-type-stonesvn", false),
+            ("nonexistent-type-fksvn", false),
         ] {
             let bytes = native_icon(extension, directory).expect("native icon");
             assert_eq!(&bytes[..8], b"\x89PNG\r\n\x1a\n");

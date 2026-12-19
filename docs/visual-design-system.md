@@ -1,4 +1,4 @@
-# StoneSVN visual design system
+# fkSVN visual design system
 
 English | [简体中文](visual-design-system.zh-CN.md)
 
@@ -85,7 +85,7 @@ Try these tokens before adding a fixed size. Documented exceptions:
 
 Settings headings use 16px subtitle tokens. Properties, Commit, Timeline, Update, file history, and standalone Diff use `.compact-workbench` 12px body/control text, 600-weight headers, and optional 14px revision summaries.
 
-Use weights 400/600/700 for ordinary/emphasized/headings and optionally 500 for secondary emphasis. Body line-height is 1.5, long explanations 1.6. Material Symbols use 16/20/24px, outlined normally and filled when selected. The [StoneSVN graphic](../public/stone.svg) is 36 × 36px beside the product name. Prefer system-associated file icons; fall back to FileTypeIcon SVGs on failure/browser preview. Actual metadata determines directory/symlink types. Icon buttons require accessible names.
+Use weights 400/600/700 for ordinary/emphasized/headings and optionally 500 for secondary emphasis. Body line-height is 1.5, long explanations 1.6. Material Symbols use 16/20/24px, outlined normally and filled when selected. The [fkSVN graphic](../public/stone.svg) is 36 × 36px beside the product name. Prefer system-associated file icons; fall back to FileTypeIcon SVGs on failure/browser preview. Actual metadata determines directory/symlink types. Icon buttons require accessible names.
 
 ## Spacing shapes and sizes
 
@@ -198,6 +198,6 @@ See [2026-10-02 implementation](visual-implementation-2026-10-02.md) and [2026-1
 
 ## Current screenshots and validation scope
 
-Workspace/Properties screenshots were recaptured on 2026-10-16 in light/dark at 1440 × 900 with fictional projects, paths, URLs, code, and properties. See [screenshot instructions](images/README.md). Light screenshots show blue-gray colors, dark sidebar, and StoneSVN graphic; Properties shows tree, statuses, search, and actions.
+Workspace/Properties screenshots were recaptured on 2026-10-16 in light/dark at 1440 × 900 with fictional projects, paths, URLs, code, and properties. See [screenshot instructions](images/README.md). Light screenshots show blue-gray colors, dark sidebar, and fkSVN graphic; Properties shows tree, statuses, search, and actions.
 
 This round changed documentation/screenshot scripts only, inspected four images for text/icons/panels/sensitive content, and compared documented colors/sizes with source. No export/delete/restore/property writes were executed. It does not establish complete visual compliance or native icons/SVN/dialog integration. Properties remains side-by-side; its narrow reachability requires separate testing rather than inheriting Workspace's stacked-layout result.

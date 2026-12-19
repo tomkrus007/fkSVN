@@ -54,7 +54,7 @@ test('groups preserve membership, collapse and ordering; deletion retains all pa
 })
 test('malformed organization falls back safely and stale group references become ungrouped', () => {
   for (const raw of ['null', '[]', 'broken', JSON.stringify({groups:[null, {id:'x',name:'X'}, {id:'x',name:'Y'}], membership:{'/a':'missing'}, names:{'/a': 4}})]) {
-    const s = harness(new Map([['stonesvn-workspace-organization-v1', raw]])).store
+    const s = harness(new Map([['fksvn-workspace-organization-v1', raw]])).store
     assert.equal(s.projectGroup('/a'), '')
     assert.equal(s.workspaceName('/a'), 'a')
     assert.ok(s.organization.groups.length <= 1)

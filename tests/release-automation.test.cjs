@@ -13,7 +13,7 @@ const sampleNotes = Object.fromEntries(['en', 'zh-CN', 'zh-TW', 'ja', 'ko'].map(
 const currentVersion = require('../package.json').version
 
 test('website synchronization rejects drafts, prereleases, wrong tags and unpinned sources', () => {
-  const release = { tag_name: tag, html_url: `https://github.com/firzen/StoneSVN/releases/tag/${tag}`, published_at: '2026-10-18T00:00:00Z', draft: false, prerelease: false }
+  const release = { tag_name: tag, html_url: `https://github.com/tomkrus007/fkSVN/releases/tag/${tag}`, published_at: '2026-10-18T00:00:00Z', draft: false, prerelease: false }
   const sha = 'a'.repeat(40)
   const manifest = createManifest(tag, release, sha, sampleNotes)
   assert.equal(manifest.sourceSha, sha)
@@ -31,7 +31,7 @@ test('asset gate rejects missing, extra and duplicate installers', () => {
 })
 
 test('release preparation updates all version sources and refuses incomplete notes before writing', t => {
-  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'stonesvn-release-'))
+  const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'fksvn-release-'))
   t.after(() => fs.rmSync(fixture, { recursive: true, force: true }))
   for (const file of ['package.json', 'package-lock.json', 'src-tauri/Cargo.toml', 'src-tauri/Cargo.lock', 'src-tauri/tauri.conf.json', 'scripts/prepare-release.cjs', 'scripts/validate-release.cjs', 'scripts/validate-prerelease.cjs', 'scripts/website-release.cjs']) {
     const dest = path.join(fixture, file)

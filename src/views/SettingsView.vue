@@ -95,6 +95,10 @@
             </div>
           </el-form-item>
 
+          <el-form-item :label="$t('svnAuth.credentialsSection')" class="form-item">
+            <SvnCredentialsSection />
+          </el-form-item>
+
           <el-form-item :label="$t('settings.encoding')" class="form-item">
             <el-select
               v-model="settings.encoding"
@@ -151,7 +155,7 @@
               <el-icon><FolderOpened /></el-icon>
             </div>
             <div class="about-info">
-              <h4>StoneSVN</h4>
+              <h4>fkSVN</h4>
               <p class="about-subtitle">{{ $t('settings.aboutSubtitle') }}</p>
             </div>
           </div>
@@ -193,6 +197,7 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus/es/components/message/index'
 import { gitRuntimeInfo, type GitRuntimeInfo } from '@/api/git'
 import { configureSvnServerSecurity } from '@/api/svn'
+import SvnCredentialsSection from '@/components/SvnCredentialsSection.vue'
 import { useSvnRuntime } from '@/composables/useSvnRuntime'
 import { useLocale } from '@/composables/useLocale'
 import { useSettings } from '@/composables/useSettings'

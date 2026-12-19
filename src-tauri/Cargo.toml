@@ -1,10 +1,10 @@
 [package]
-name = "StoneSVN"
-version = "1.10.1"
-description = "StoneSVN 客户端"
+name = "fkSVN"
+version = "1.0.0"
+description = "fkSVN 客户端"
 authors = [""]
 license = "MIT"
-repository = "https://github.com/firzen/StoneSVN"
+repository = "https://github.com/tomkrus007/fkSVN"
 edition = "2021"
 
 [build-dependencies]

@@ -1,5 +1,11 @@
 mod conflicts;
 pub use conflicts::{apply_conflict, conflict_details, ConflictDetails, ConflictResolution};
+mod credentials;
+pub use credentials::{
+    configure_credentials, initialize_remembered_credentials, list_credentials,
+    list_saved_connections, remember_connection, remove_credential, remove_saved_connection,
+    CredentialInfo, SavedConnectionInfo,
+};
 mod executor;
 mod file_filter;
 mod incoming;
@@ -19,7 +25,7 @@ mod working_copy;
 pub use update_result::{run_update, UpdateResult};
 pub use working_copy::{move_target, relocate, revert_preview, revert_reviewed};
 
-pub use executor::{configure_credentials, configure_svn_executable, SvnRuntimeInfo};
+pub use executor::{configure_svn_executable, SvnRuntimeInfo};
 pub use file_filter::FileFilter;
 pub use incoming::{incoming_logs, incoming_state, IncomingState};
 pub use operations::*;

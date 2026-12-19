@@ -1,18 +1,18 @@
-# StoneSVN
+# fkSVN
 
-[공식 웹사이트](https://stonesvn.github.io)
+[공식 웹사이트](https://github.com/tomkrus007/fkSVN)
 
 [English](README.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | 한국어
 
-StoneSVN은 Tauri, Rust, Vue 3로 만든 크로스 플랫폼 SVN 데스크톱 클라이언트입니다. SVN의 중앙 집중식 버전 관리 모델을 유지하면서 Git 클라이언트처럼 명확한 작업 사본 경험을 제공합니다.
+fkSVN은 Tauri, Rust, Vue 3로 만든 크로스 플랫폼 SVN 데스크톱 클라이언트입니다. SVN의 중앙 집중식 버전 관리 모델을 유지하면서 Git 클라이언트처럼 명확한 작업 사본 경험을 제공합니다.
 
-StoneSVN은 [OrcaSVN](https://github.com/wustites/OrcaSVN)의 포크이며, 이를 기반으로 개발과 개선을 이어가고 있습니다. 프로젝트의 기반을 제공한 OrcaSVN의 원저자와 기여자 여러분께 감사드립니다. 원본 MIT 라이선스와 저작권 고지는 [LICENSE](LICENSE)에 보존되어 있습니다.
+fkSVN은 [OrcaSVN](https://github.com/wustites/OrcaSVN)의 포크이며, 이를 기반으로 개발과 개선을 이어가고 있습니다. 프로젝트의 기반을 제공한 OrcaSVN의 원저자와 기여자 여러분께 감사드립니다. 원본 MIT 라이선스와 저작권 고지는 [LICENSE](LICENSE)에 보존되어 있습니다.
 
-![StoneSVN 애플리케이션 화면](docs/images/screenshots/ko-workspace-light.png)
+![fkSVN 애플리케이션 화면](docs/images/screenshots/ko-workspace-light.png)
 
 현재 소스의 개발 화면으로, 2026-10-18에 가상의 프로젝트, 경로 및 Diff 데이터로 촬영했습니다. 실제 저장소나 개인 정보는 포함하지 않습니다. [다크 테마](docs/images/screenshots/ko-workspace-dark.png).
 
-현재 정식 버전은 **1.10.1**입니다. [릴리스 노트](docs/releases/v1.10.1.md)를 확인하세요.
+현재 정식 버전은 **1.0.0**입니다. [릴리스 노트](docs/releases/v1.0.0.md)를 확인하세요.
 
 Git 작업 공간, 선택 파일 커밋과 업로드, 업데이트 보호, 충돌 복구 및 필요 시 Git 런타임을 지원합니다. [Git 지원 및 제한](docs/git-support.md)을 참고하세요.
 
@@ -35,17 +35,17 @@ Switch와 범용 Merge는 다른 SVN 클라이언트나 명령줄에서 수행�
 
 ## 설치
 
-[GitHub Releases](https://github.com/firzen/StoneSVN/releases)에서 Windows, macOS 및 Linux용 설치 파일을 다운로드하세요.
+[GitHub Releases](https://github.com/tomkrus007/fkSVN/releases)에서 Windows, macOS 및 Linux용 설치 파일을 다운로드하세요.
 
 macOS에서는 Intel Mac용 `x64` DMG 또는 Apple Silicon용 `aarch64` DMG를 선택하세요. 이 Mac에 관하여에서 칩 종류를 확인할 수 있습니다.
 
-macOS 버전은 무료 Ad-hoc 서명을 사용하며 Apple 공증을 받지 않았습니다. StoneSVN을 응용 프로그램 폴더로 옮긴 후 첫 실행이 차단되면 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기에서 허용하세요. 회사에서 관리하는 Mac은 IT 관리자의 승인이 필요할 수 있습니다. [macOS 빌드 및 배포 안내(중국어)](docs/macos-distribution.zh-CN.md)를 참고하세요.
+macOS 버전은 무료 Ad-hoc 서명을 사용하며 Apple 공증을 받지 않았습니다. fkSVN을 응용 프로그램 폴더로 옮긴 후 첫 실행이 차단되면 시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기에서 허용하세요. 회사에서 관리하는 Mac은 IT 관리자의 승인이 필요할 수 있습니다. [macOS 빌드 및 배포 안내(중국어)](docs/macos-distribution.zh-CN.md)를 참고하세요.
 
 공식 설치 파일에는 SVN이 포함됩니다. 사용자 지정 경로가 있으면 해당 실행 파일을 사용합니다. 비워 두면 내장 SVN을 먼저 실행하고 실패 시 시스템 SVN을 시도합니다. 설정에서 사용 중인 SVN을 확인할 수 있습니다.
 
 ## 빠른 시작
 
-1. StoneSVN을 열고 프로젝트 목록 하단에서 로컬 복사본 추가로 기존 작업 사본을 열거나 원격 복사본 추가로 저장소를 체크아웃합니다.
+1. fkSVN을 열고 프로젝트 목록 하단에서 로컬 복사본 추가로 기존 작업 사본을 열거나 원격 복사본 추가로 저장소를 체크아웃합니다.
 2. 작업 공간에서 변경됨, 버전 관리 안 됨, 충돌 또는 누락 상태로 파일을 필터링합니다.
 3. 파일을 선택하여 Diff를 확인한 다음 Commit 페이지에서 변경 사항을 검토하고 커밋합니다.
 4. 커밋 전에 Update를 실행하고 충돌이 있다면 먼저 해결합니다.

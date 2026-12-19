@@ -81,7 +81,7 @@ class RuntimeTests(unittest.TestCase):
         cached = self.root / "cached.tar.gz"
         cached.write_bytes(b"tampered cache")
         destination = self.root / "out"
-        with patch.object(sys, "argv", ["runtime", str(destination)]), patch.dict(runtime.os.environ, {"STONESVN_PINNED_SVN_ARCHIVE": str(cached)}), patch.object(runtime, "download_archive") as download:
+        with patch.object(sys, "argv", ["runtime", str(destination)]), patch.dict(runtime.os.environ, {"FKSVN_PINNED_SVN_ARCHIVE": str(cached)}), patch.object(runtime, "download_archive") as download:
             with self.assertRaisesRegex(ValueError, "SHA256"):
                 runtime.main()
             download.assert_not_called()
@@ -89,12 +89,12 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(cached.read_bytes(), b"tampered cache")
 
     def test_only_runtime_is_extracted_with_licenses(self):
-        outside = tarfile.TarInfo("StoneSVN.app/Contents/MacOS/StoneSVN")
+        outside = tarfile.TarInfo("fkSVN.app/Contents/MacOS/fkSVN")
         outside.size = 1
         runtime.extract_runtime(self.archive([outside]), self.root / "out")
         self.assertEqual((self.root / "out/svn-bin").read_bytes(), b"binary")
         self.assertEqual((self.root / "out/licenses/LICENSE").read_bytes(), b"license")
-        self.assertFalse((self.root / "out/StoneSVN").exists())
+        self.assertFalse((self.root / "out/fkSVN").exists())
 
     def test_parent_traversal_is_rejected(self):
         entry = tarfile.TarInfo(runtime.PREFIX + "../escaped")

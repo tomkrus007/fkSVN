@@ -3,9 +3,9 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
-  <key>CFBundleDisplayName</key><string>StoneSVN</string>
-  <key>CFBundleName</key><string>StoneSVN Finder</string>
-  <key>CFBundleExecutable</key><string>StoneSVNFinder</string>
+  <key>CFBundleDisplayName</key><string>fkSVN</string>
+  <key>CFBundleName</key><string>fkSVN Finder</string>
+  <key>CFBundleExecutable</key><string>fkSVNFinder</string>
   <key>CFBundleIdentifier</key><string>com.orcasvn.desktop.finder</string>
   <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
   <key>CFBundlePackageType</key><string>XPC!</string>
@@ -17,7 +17,7 @@
   <key>NSExtension</key>
   <dict>
     <key>NSExtensionPointIdentifier</key><string>com.apple.FinderSync</string>
-    <key>NSExtensionPrincipalClass</key><string>StoneSVNFinderSync</string>
+    <key>NSExtensionPrincipalClass</key><string>fkSVNFinderSync</string>
     <key>NSExtensionAttributes</key><dict/>
   </dict>
 </dict>

@@ -1,10 +1,10 @@
-推荐一个面向仍在使用 SVN 的开发者的开源桌面客户端：**StoneSVN**。支持 Windows、macOS 和 Linux，采用 MIT 许可证，基于 OrcaSVN 继续开发。
+推荐一个面向仍在使用 SVN 的开发者的开源桌面客户端：**fkSVN**。支持 Windows、macOS 和 Linux，采用 MIT 许可证，基于 OrcaSVN 继续开发。
 
-- 官网与界面预览：https://stonesvn.github.io/zh-CN/
-- GitHub：https://github.com/firzen/StoneSVN
-- 安装包：https://github.com/firzen/StoneSVN/releases/latest
+- 官网与界面预览：https://github.com/tomkrus007/fkSVN/zh-CN/
+- GitHub：https://github.com/tomkrus007/fkSVN
+- 安装包：https://github.com/tomkrus007/fkSVN/releases/latest
 
-很多项目仍需要使用 SVN。StoneSVN 将日常的“查看变更 → 审阅差异 → 选择提交”集中到一个工作台，适合管理多个工作副本，以及希望在不同操作系统上使用同一套界面的开发者。
+很多项目仍需要使用 SVN。fkSVN 将日常的“查看变更 → 审阅差异 → 选择提交”集中到一个工作台，适合管理多个工作副本，以及希望在不同操作系统上使用同一套界面的开发者。
 
 主要功能：
 
@@ -19,4 +19,4 @@
 
 macOS 安装包采用 Ad-hoc 签名，尚未经过苹果公证，首次打开方式见官网。通用 Merge、Switch 和逐行 Blame 界面尚未提供。
 
-欢迎有 SVN 使用场景的朋友试用，也欢迎通过 [Issues](https://github.com/firzen/StoneSVN/issues) 反馈系统版本、SVN 版本及遇到的问题。
+欢迎有 SVN 使用场景的朋友试用，也欢迎通过 [Issues](https://github.com/tomkrus007/fkSVN/issues) 反馈系统版本、SVN 版本及遇到的问题。

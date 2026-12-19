@@ -32,6 +32,15 @@
           </el-input>
         </el-form-item>
 
+        <el-form-item v-if="repositoryType === 'svn'" :label="$t('svnAuth.inlineLabel')" class="form-item credential-item">
+          <SvnCredentialFields
+            v-model:username="credentials.username"
+            v-model:password="credentials.password"
+            :disabled="loading || browsing"
+          />
+          <div class="credential-hint">{{ $t('svnAuth.inlineHint') }}</div>
+        </el-form-item>
+
         <el-dialog v-model="browserVisible" :title="$t('checkout.selectDirectory')" width="640px" append-to-body>
           <div class="repository-browser" v-loading="browsing">
             <el-tree v-if="roots.length" :key="generation" :data="roots" node-key="url"
@@ -133,12 +142,20 @@ import { ElTree } from 'element-plus/es/components/tree/index'
 import type { LoadFunction } from 'element-plus/es/components/tree/src/tree.type'
 import { useRouter, onBeforeRouteLeave } from 'vue-router'
 import SvnProgressPanel from '@/components/SvnProgressPanel.vue'
+import SvnCredentialFields from '@/components/SvnCredentialFields.vue'
 import { useSvnProgress } from '@/composables/useSvnProgress'
 import SvnOperationProgress from '@/components/SvnOperationProgress.vue'
 import { useSvnOperation, operationCancelled } from '@/composables/useSvnOperation'
 import { useWorkspace } from '@/composables/useWorkspace'
 import { useWorkspaceStore } from '@/stores/workspace'
 import { svnCheckout, svnBrowseEntries, svnCleanup } from '@/api/svn'
+import {
+  InlineCredentialError,
+  authFailureMessageKey,
+  inlineCredentialErrorKey,
+  rememberSvnConnection,
+  saveInlineSvnCredentials,
+} from '@/api/svnAuth'
 import { open } from '@tauri-apps/plugin-dialog'
 import { useI18n } from 'vue-i18n'
 
@@ -155,6 +172,11 @@ const form = reactive({
   path: '',
   revision: undefined as number | undefined
 })
+const credentials = reactive({
+  username: '',
+  password: '',
+})
+const credentialSubmitted = ref(false)
 
 interface DirectoryNode { url: string; label: string; isLeaf: boolean }
 const roots = ref<DirectoryNode[]>([])
@@ -178,6 +200,14 @@ watch(() => [form.url, form.revision], () => {
   browseError.value = ''
 }, { flush: 'sync' })
 
+const rememberConnection = async (url: string) => {
+  try {
+    await rememberSvnConnection(url)
+  } catch {
+    // Keeping credentials after a successful connection is best-effort.
+  }
+}
+
 const browse = async () => {
   browserVisible.value = true
   const request = ++generation.value
@@ -185,15 +215,31 @@ const browse = async () => {
   browseError.value = ''
   pendingUrl.value = ''
   roots.value = []
+  const url = form.url.trim().replace(/\/+$/, '')
   try {
-    const url = form.url.trim().replace(/\/+$/, '')
+    let saved: Awaited<ReturnType<typeof saveInlineSvnCredentials>>
+    try {
+      saved = await saveInlineSvnCredentials(url, credentials.username, credentials.password)
+    } catch (error) {
+      if (!credentials.username.trim() && !credentials.password && error instanceof InlineCredentialError) {
+        saved = null
+      } else {
+        if (request === generation.value) browseError.value = t(inlineCredentialErrorKey(url, error))
+        return
+      }
+    }
+    if (request !== generation.value) return
+    credentialSubmitted.value = saved !== null
     const urls = await svnBrowseEntries(url, form.revision || undefined)
+    void rememberConnection(url)
     if (request !== generation.value) return
     initialDirectories = urls.map(entry => ({ url: entry.url, label: entry.name, isLeaf: !entry.is_directory }))
     roots.value = [{ url, label: t('checkout.wholeProject'), isLeaf: false }]
     pendingUrl.value = url
   } catch (error) {
-    if (request === generation.value) browseError.value = String(error)
+    if (request !== generation.value) return
+    const authKey = authFailureMessageKey(error, url, credentialSubmitted.value)
+    browseError.value = authKey ? t(authKey) : String(error)
   } finally {
     if (request === generation.value) browsing.value = false
   }
@@ -213,11 +259,15 @@ const loadDirectories: LoadFunction = async (node, resolve, reject) => {
     if (request !== generation.value) { resolve([]); return }
     resolve(urls.map(entry => ({ url: entry.url, label: entry.name, isLeaf: !entry.is_directory })))
   } catch (error) {
-    if (request === generation.value) browseError.value = String(error)
+    if (request === generation.value) {
+      const authKey = authFailureMessageKey(error, node.data.url, credentialSubmitted.value)
+      browseError.value = authKey ? t(authKey) : String(error)
+    }
     reject()
   }
 }
 const loading = ref(false)
+
 const output = ref('')
 const outputFailed = ref(false)
 type CheckoutRequest = { url: string; path: string; revision: number | undefined; protocol: 'svn' | 'git' }
@@ -262,8 +312,22 @@ const runCheckout = async (request: CheckoutRequest, cleanup = false) => {
   outputFailed.value = false
   let completed = false
   let cleaning = cleanup
+  let credentialFailed = false
   lockedRequest.value = null
   try {
+    if (request.protocol === 'svn') {
+      try {
+        const saved = await saveInlineSvnCredentials(request.url, credentials.username, credentials.password)
+        credentialSubmitted.value = saved !== null
+      } catch (err) {
+        if (!credentials.username.trim() && !credentials.password && err instanceof InlineCredentialError) {
+          credentialSubmitted.value = false
+        } else {
+          credentialFailed = true
+          throw err
+        }
+      }
+    }
     if (cleanup) {
       const result = await svnCleanup(request.path)
       if (!result.success) throw new Error(result.error || result.output)
@@ -272,16 +336,27 @@ const runCheckout = async (request: CheckoutRequest, cleanup = false) => {
     const channel = request.protocol === 'svn' ? progress.start() : undefined
     const result = await operation.run(options => svnCheckout(request.url, request.path, request.protocol === 'git' ? undefined : request.revision, { ...options, progress: channel }, request.protocol === 'git' ? 'git' : undefined))
     if (!result.success) throw new Error(result.error || result.output)
+    if (request.protocol === 'svn') await rememberConnection(request.url)
     output.value = result.output
     if (channel) progress.state.phase = 'loadingWorkspace'
     completed = await loadWorkspace(request.path)
     progress.finish(completed ? 'completed' : 'failed')
     if (!completed) outputFailed.value = true
   } catch (err) {
-    progress.finish(operationCancelled(err) ? 'cancelled' : 'failed')
-    if (request.protocol === 'svn' && (cleaning || isWorkingCopyLocked(err))) lockedRequest.value = request
+    const cancelled = operationCancelled(err)
+    progress.finish(cancelled ? 'cancelled' : 'failed')
+    if (request.protocol === 'svn' && (cleaning || (!credentialFailed && isWorkingCopyLocked(err)))) lockedRequest.value = request
     outputFailed.value = true
-    output.value = operationCancelled(err) ? t('operation.cancelled') : `${t('common.error')}：${err}`
+    if (credentialFailed) {
+      output.value = t(inlineCredentialErrorKey(request.url, err))
+    } else if (cancelled) {
+      output.value = t('operation.cancelled')
+    } else {
+      const authKey = request.protocol === 'svn'
+        ? authFailureMessageKey(err, request.url, credentialSubmitted.value)
+        : null
+      output.value = `${t('common.error')}：${authKey ? t(authKey) : err}`
+    }
   } finally {
     workspaceStore.setOperationBusy(false)
     loading.value = false
@@ -296,6 +371,9 @@ const resetForm = () => {
   form.url = ''
   form.path = ''
   form.revision = undefined
+  credentials.username = ''
+  credentials.password = ''
+  credentialSubmitted.value = false
   progress.clear()
   output.value = ''
 }
@@ -368,6 +446,14 @@ const resetForm = () => {
 .checkout-control {
   width: 100%;
   min-width: 0;
+}
+
+.credential-hint {
+  width: 100%;
+  margin-top: 4px;
+  color: var(--el-text-color-secondary);
+  font-size: var(--app-font-size-sm);
+  line-height: 1.5;
 }
 
 .repository-browser {

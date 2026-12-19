@@ -11,7 +11,7 @@ case "$architecture" in
   *) echo "Unsupported Finder extension architecture: $architecture" >&2; exit 1 ;;
 esac
 
-extension="$output_dir/StoneSVNFinder.appex"
+extension="$output_dir/fkSVNFinder.appex"
 mkdir -p "$extension/Contents/MacOS" "$extension/Contents/Resources" "$output_dir/module-cache"
 cp "$source_dir/Info.plist" "$extension/Contents/Info.plist"
 version=$(node -p "require('./src-tauri/tauri.conf.json').version")
@@ -22,7 +22,7 @@ for localization in "$source_dir"/*.lproj; do
 done
 xcrun swiftc -O -application-extension -target "$architecture-apple-macosx$minimum" \
   -module-cache-path "$output_dir/module-cache" -Xlinker -e -Xlinker _NSExtensionMain \
-  "$source_dir/FinderSync.swift" -o "$extension/Contents/MacOS/StoneSVNFinder"
+  "$source_dir/FinderSync.swift" -o "$extension/Contents/MacOS/fkSVNFinder"
 codesign --force --sign "${APPLE_SIGNING_IDENTITY:--}" --options runtime \
   --entitlements "$source_dir/Entitlements.plist" "$extension"
 codesign --verify --strict "$extension"
