@@ -26,9 +26,9 @@ let blue = color(37, 99, 235)
 color(245, 247, 251).setFill()
 NSRect(origin: .zero, size: size).fill()
 
-text("安装 StoneSVN", 40, 28, 640, 26, ink, bold: true)
+text("安装 fkSVN", 40, 28, 640, 26, ink, bold: true)
 text("拖入右侧「应用程序」，然后从应用程序中打开。", 40, 68, 640, 16, muted)
-text("Drag StoneSVN into Applications, then open it from there.", 40, 94, 640, 13, muted)
+text("Drag fkSVN into Applications, then open it from there.", 40, 94, 640, 13, muted)
 
 // Finder places the application and Applications shortcut over this area.
 text("→", 335, 154, 60, 38, blue)
@@ -38,7 +38,7 @@ NSBezierPath(roundedRect: NSRect(x: 28, y: 286, width: 664, height: 244),
              xRadius: 16, yRadius: 16).fill()
 text("首次打开被阻止？", 48, 304, 624, 20, ink, bold: true)
 text("此版本未经过 Apple 公证。确认来源可信后，按以下步骤打开：", 48, 338, 624, 14, muted)
-text("1. 先尝试打开 StoneSVN，再打开「系统设置」。", 48, 370, 624, 16, ink)
+text("1. 先尝试打开 fkSVN，再打开「系统设置」。", 48, 370, 624, 16, ink)
 text("2. 进入「隐私与安全性」，向下滚动至「安全性」。", 48, 402, 624, 16, ink)
 text("3. 点击「仍要打开」，再确认「打开」。", 48, 434, 624, 17, blue, bold: true)
 text("First launch blocked? Try opening the app, then go to System Settings\n→ Privacy & Security → Open Anyway → Open.", 48, 474, 624, 12, muted)

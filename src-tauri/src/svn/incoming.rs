@@ -225,7 +225,7 @@ mod tests {
     fn fixture_directory() -> std::path::PathBuf {
         static SEQUENCE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let directory = std::env::temp_dir().join(format!(
-            "stonesvn-incoming-{}-{}-{}",
+            "fksvn-incoming-{}-{}-{}",
             std::process::id(),
             SEQUENCE.fetch_add(1, std::sync::atomic::Ordering::Relaxed),
             std::time::SystemTime::now()

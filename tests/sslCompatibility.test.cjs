@@ -2,18 +2,29 @@ const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const ts = require('typescript')
-const vm = require('node:vm')
 
 function compile(file, mocks, globals = {}) {
-  const context = { exports: {}, require: name => { assert.ok(name in mocks, name); return mocks[name] }, URL, ...globals }
-  vm.runInNewContext(ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context)
-  return context.exports
+  const exports = {}
+  const require = name => { assert.ok(name in mocks, name); return mocks[name] }
+  const names = Object.keys(globals)
+  const run = new Function('exports', 'require', 'URL', ...names, ts.transpileModule(fs.readFileSync(file, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)
+  run(exports, require, URL, ...names.map(name => globals[name]))
+  return exports
 }
 function failure(code, url = 'https://qi@legacy.example:8443/svn/repo') {
   return `SVN command failed: svn: E170013: Unable to connect to a repository at URL '${url}'\nsvn: ${code}: failed`
 }
 function harness({ run = async () => 'ok', confirm = async () => {}, configureError, saved = {} } = {}) {
   const settings = { svnServerSecurity: saved }, calls = [], dialogs = [], configurations = []
+  const storageWrites = []
+  const localStorage = {
+    getItem: () => null,
+    setItem: (key, value) => { storageWrites.push([key, value]) },
+    removeItem: () => {},
+    clear: () => {},
+    key: () => null,
+    length: 0,
+  }
   const invoke = async (command, args) => {
     if (command === 'configure_svn_server_security') {
       configurations.push(args)
@@ -23,16 +34,18 @@ function harness({ run = async () => 'ok', confirm = async () => {}, configureEr
     calls.push({ command, args })
     return run(command, args)
   }
+  const svnAuth = compile('src/api/svnAuth.ts', { '@tauri-apps/api/core': { invoke } }, { localStorage })
   const mocks = {
     '@tauri-apps/api/core': { invoke },
     'element-plus/es/components/message-box/index': { ElMessageBox: { confirm: async (...args) => { dialogs.push(args); return confirm(...args) } } },
     vue: { h: (tag, props, children) => ({ tag, props: children === undefined ? {} : props, children: children === undefined ? props : children }) },
     '@/i18n': { default: { global: { t: key => key } } },
     '@/composables/useSettings': { useSettings: () => ({ settings, updateSettings: partial => Object.assign(settings, partial) }) },
+    '@/api/svnAuth': svnAuth,
   }
-  const connection = compile('src/api/connection.ts', mocks)
+  const connection = compile('src/api/connection.ts', mocks, { localStorage })
   const api = compile('src/api/svn.ts', { '@tauri-apps/api/core': { invoke }, './connection': connection })
-  return { settings, calls, dialogs, configurations, ...connection, api }
+  return { settings, calls, dialogs, configurations, storageWrites, ...connection, api }
 }
 
 test('TLS and certificate failures prompt separately, retry, and preserve choices for other servers', async () => {
@@ -89,7 +102,7 @@ test('an exception that still fails does not loop or show repeated prompts', asy
   assert.equal(h.dialogs.length, 1)
 })
 
-test('parallel failures for the same server share a single prompt and each retry their own request', async () => {
+test('parallel TLS failures for the same server share a single prompt and each retry their own request', async () => {
   let accept
   const confirmation = new Promise(resolve => { accept = resolve })
   const attempts = new Map()
@@ -111,6 +124,52 @@ test('failed backend configuration is neither saved nor followed by a command re
   await assert.rejects(h.invokeWithConnectionPrompt('svn_log', {}), /write failed/)
   assert.equal(h.calls.length, 1)
   assert.equal(Object.keys(h.settings.svnServerSecurity).length, 0)
+})
+
+test('authentication failures propagate to the page without a dialog, configuration call or automatic retry', async () => {
+  for (const error of [
+    failure('E170001', 'svn://demo@svn.example.com:3690/repo'),
+    failure('E215004', 'https://qi@legacy.example:8443/svn/repo'),
+    "svn: E170001: Authentication required for '<https://host.example:443> Private Repository'",
+  ]) {
+    const h = harness({ run: async () => { throw error } })
+    await assert.rejects(h.invokeWithConnectionPrompt('svn_log', {}, 'svn://demo@svn.example.com:3690/repo'), value => value === error)
+    assert.equal(h.calls.length, 1)
+    assert.equal(h.dialogs.length, 0)
+    assert.equal(h.configurations.length, 0)
+    assert.equal(h.calls.some(call => call.command === 'configure_svn_credentials'), false)
+  }
+})
+
+test('deferred authentication during a mutation preflight stops before the mutation and never retries it', async () => {
+  const authError = failure('E170001', 'svn://demo@svn.example.com/repo')
+  let probe = 0, commit = 0
+  const h = harness({
+    run: async command => {
+      if (command === 'svn_connection_info') { probe++; throw authError }
+      if (command === 'svn_commit') commit++
+    },
+  })
+  await assert.rejects(h.api.svnCommit('/wc', 'message'), value => value === authError)
+  assert.equal(probe, 1)
+  assert.equal(commit, 0)
+  assert.equal(h.dialogs.length, 0)
+  assert.equal(h.configurations.length, 0)
+})
+
+test('a mutation auth failure after a successful preflight is never automatically repeated', async () => {
+  let probe = 0, commit = 0
+  const h = harness({
+    run: async command => {
+      if (command === 'svn_connection_info') { probe++; return {} }
+      if (command === 'svn_commit') { commit++; throw failure('E215004') }
+    },
+  })
+  await assert.rejects(h.api.svnCommit('/wc', 'message'), /E215004/)
+  assert.equal(probe, 1)
+  assert.equal(commit, 1)
+  assert.equal(h.dialogs.length, 0)
+  assert.equal(h.configurations.length, 0)
 })
 
 test('commit checks the connection before publishing and never automatically repeats a failed commit', async () => {
@@ -143,95 +202,30 @@ test('old manual settings migrate into host-and-port grants without retaining ma
   assert.equal('svnLegacyTlsEnabled' in settings, false)
 })
 
-
-test('authentication uses a password field and retries once without persisting credentials in settings', async () => {
-  let attempts = 0
-  const h = harness({
-    run: async (command) => {
-      if (command === 'configure_svn_credentials') return
-      if (!attempts++) throw failure('E215004')
-      return 'authenticated'
-    },
-    confirm: async (message) => {
-      message.children[1].children[1].children[0].children[0].children.onInput({ target: { value: 'qi' } })
-      const input = message.children[2].children[1].children[0].children[0].children
-      assert.equal(input.type, 'password')
-      input.onInput({ target: { value: 'test-secret' } })
-    },
-  })
-  assert.equal(await h.invokeWithConnectionPrompt('svn_log', {}), 'authenticated')
-  assert.equal(h.dialogs.length, 1)
-  assert.equal(h.configurations.length, 0)
-  assert.equal(h.calls[1].command, 'configure_svn_credentials')
-  assert.equal(h.calls[1].args.server, 'https://legacy.example:8443')
-  assert.equal(h.calls[1].args.password, 'test-secret')
-  assert.ok(!JSON.stringify(h.settings).includes('test-secret'))
-})
-
-test('authentication cancellation preserves error; escaped URL extracts username', async () => {
-  const error = failure('E215004')
-  const h = harness({ run: async () => { throw error }, confirm: async () => { throw 'cancel' } })
-  await assert.rejects(h.invokeWithConnectionPrompt('svn_update', {}), value => value === error)
-  assert.equal(h.calls.length, 1)
-  assert.equal(h.configurations.length, 0)
-  assert.equal(h.parseAuthFailure(error.replace('https:', 'https\\:')).username, 'qi')
-})
-
-test('rejected credentials do not cause repeated prompts or retry a commit mutation', async () => {
-  let confirmations = 0
-  const error = failure('E215004')
-  const h = harness({
-    run: async command => { if (command !== 'configure_svn_credentials') throw error },
-    confirm: async message => {
-      confirmations++
-      message.children[2].children[1].children[0].children[0].children.onInput({ target: { value: 'wrong-password' } })
-    },
-  })
-  await assert.rejects(h.api.svnCommit('/wc', 'message'), value => value === error)
-  assert.equal(confirmations, 1)
-  assert.equal(h.calls.filter(call => call.command === 'svn_connection_info').length, 2)
-  assert.ok(!h.calls.some(call => call.command === 'svn_commit'))
-})
-
-test('authentication then TLS and certificate approvals all fit the retry budget', async () => {
-  let attempt = 0
-  const h = harness({
-    run: async command => {
-      if (command === 'configure_svn_credentials') return
-      const codes = ['E215004', 'E120171', 'E230001']
-      if (attempt < codes.length) throw failure(codes[attempt++])
-      return 'connected'
-    },
-    confirm: async message => {
-      if (message.tag === 'form') message.children[2].children[1].children[0].children[0].children.onInput({ target: { value: 'test-password' } })
-    },
-  })
-  assert.equal(await h.invokeWithConnectionPrompt('svn_update', { path: '/wc' }), 'connected')
-  assert.equal(h.dialogs.length, 3)
-  assert.equal(h.configurations.length, 2)
-})
-
-test('concurrent authentication failures share one account prompt', async () => {
-  let accept
-  const confirmation = new Promise(resolve => { accept = resolve })
-  const attempts = new Set()
-  const h = harness({
-    run: async (command, args) => {
-      if (command === 'configure_svn_credentials') return
-      if (!attempts.has(args.id)) { attempts.add(args.id); throw failure('E215004') }
-      return args.id
-    },
-    confirm: async message => {
-      message.children[2].children[1].children[0].children[0].children.onInput({ target: { value: 'test-password' } })
-      await confirmation
-    },
-  })
-  const requests = [h.invokeWithConnectionPrompt('svn_log', { id: 'a' }), h.invokeWithConnectionPrompt('svn_log', { id: 'b' })]
-  await new Promise(resolve => setImmediate(resolve))
-  assert.equal(h.dialogs.length, 1)
-  accept()
-  assert.deepEqual(await Promise.all(requests), ['a', 'b'])
-  assert.equal(h.calls.filter(call => call.command === 'configure_svn_credentials').length, 1)
+test('inline credential values are never written to settings or localStorage', async () => {
+  const configured = []
+  const writes = []
+  const localStorage = {
+    getItem: () => null,
+    setItem: (key, value) => writes.push([key, value]),
+    removeItem: () => {},
+    clear: () => {},
+    key: () => null,
+    length: 0,
+  }
+  const svnAuth = compile('src/api/svnAuth.ts', { '@tauri-apps/api/core': { invoke: async (command, args) => {
+    if (command === 'configure_svn_credentials') {
+      configured.push(args)
+      return { server: args.server, username: args.username }
+    }
+    return null
+  } } }, { localStorage })
+  assert.deepEqual(
+    await svnAuth.saveInlineSvnCredentials('svn://demo@svn.example.com:3690/repo', '', 'inline-secret'),
+    { server: 'svn://svn.example.com', username: 'demo' },
+  )
+  assert.deepEqual(configured, [{ server: 'svn://svn.example.com', username: 'demo', password: 'inline-secret' }])
+  assert.equal(writes.length, 0)
 })
 
 test('task cancellation during connection checking prevents checkout, update and commit mutations', async () => {

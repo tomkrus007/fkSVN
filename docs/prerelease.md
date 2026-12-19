@@ -9,7 +9,7 @@ Before tagging, synchronize these versions to the tag without `v` (for example `
 - `package.json`
 - Top-level/root-package versions in `package-lock.json` (`npm install --package-lock-only` can update them)
 - `src-tauri/Cargo.toml`
-- The StoneSVN package in `src-tauri/Cargo.lock` (`cargo check --manifest-path src-tauri/Cargo.toml` can update it)
+- The fkSVN package in `src-tauri/Cargo.lock` (`cargo check --manifest-path src-tauri/Cargo.toml` can update it)
 - `src-tauri/tauri.conf.json`
 
 ```powershell
@@ -21,7 +21,7 @@ git tag v0.6.3-rc.1
 git push origin v0.6.3-rc.1
 ```
 
-The workflow validates versions and creates a draft. Windows, macOS, and Linux install SVN, run complete checks, package, and upload. After every platform succeeds, it publishes a Pre-release with GitHub-generated notes, without marking Latest. Failures retain the draft; rerun failed jobs in Actions.
+The workflow validates versions and creates a draft. Windows, macOS, and Linux install SVN, run complete checks, package, and upload. After every platform succeeds, it publishes a fkSVN Pre-release with GitHub-generated notes, without marking Latest. Failures retain the draft; rerun failed jobs in Actions.
 
 Windows installs SlikSVN 1.14.5 at `C:\Tools\SlikSvn`, checks `svn.exe`/`svnadmin.exe` under `bin`, and adds that directory to PATH. Release-ID lookup retries up to five times after draft creation to handle delayed listing updates. Create a new candidate tag after workflow fixes: rerunning an old job still uses the workflow at the old tag.
 

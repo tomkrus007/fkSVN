@@ -505,7 +505,7 @@ pub async fn invoke(command: &str, args: Value) -> Result<Value, String> {
         }
         "svn_apply_patch" => {
             let patch = string(&args, "patch");
-            let private = git_path(path, "stonesvn-apply.patch").await?;
+            let private = git_path(path, "fksvn-apply.patch").await?;
             let _lock = state::repository_lock(path).await?;
             let patch = if patch.ends_with('\n') {
                 patch.to_owned()

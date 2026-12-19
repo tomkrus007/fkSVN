@@ -1,14 +1,14 @@
 {
-  "name": "StoneSVN",
-  "repo": "firzen/StoneSVN",
-  "homepage": "https://stonesvn.github.io/en/",
+  "name": "fkSVN",
+  "repo": "tomkrus007/fkSVN",
+  "homepage": "https://github.com/tomkrus007/fkSVN/en/",
   "category": "developer-tools-cli",
   "description": "SVN desktop client for developers to review diffs, select commits and shelve local changes on Windows, macOS and Linux.",
   "license": "MIT",
   "links": [
     {
       "label": "docs",
-      "url": "https://github.com/firzen/StoneSVN/blob/main/README.en.md"
+      "url": "https://github.com/tomkrus007/fkSVN/blob/main/README.en.md"
     }
   ],
   "added": "2026-10-18"

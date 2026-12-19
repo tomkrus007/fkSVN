@@ -1,4 +1,4 @@
-Sharing StoneSVN, an MIT-licensed SVN desktop client for Windows, macOS and Linux, developed from OrcaSVN. Its Tauri frontend delegates SVN operations to a Rust backend that uses Tokio to run the separately installed SVN CLI.
+Sharing fkSVN, an MIT-licensed SVN desktop client for Windows, macOS and Linux, developed from OrcaSVN. Its Tauri frontend delegates SVN operations to a Rust backend that uses Tokio to run the separately installed SVN CLI.
 
 The relevant part for this community is the child-process boundary:
 
@@ -8,7 +8,7 @@ The relevant part for this community is the child-process boundary:
 - Unix child processes receive a UTF-8 locale independently of the desktop launch environment; Windows uses `CREATE_NO_WINDOW` for the CLI subprocess.
 - Source tests cover draining large stdout/stderr and direct-child termination after a timeout. I am linking those tests, not presenting a new cross-platform installation or benchmark result.
 
-[Executor and tests](https://github.com/firzen/StoneSVN/blob/main/src-tauri/src/svn/executor.rs) · [Project source](https://github.com/firzen/StoneSVN) · [Screenshots and installers](https://stonesvn.github.io/en/)
+[Executor and tests](https://github.com/tomkrus007/fkSVN/blob/main/src-tauri/src/svn/executor.rs) · [Project source](https://github.com/tomkrus007/fkSVN) · [Screenshots and installers](https://github.com/tomkrus007/fkSVN/en/)
 
 The app focuses on multiple working copies, diff review, selective commits and local stashes of selected text changes. General Merge, Switch and line-level Blame interfaces are not currently available.
 

@@ -35,10 +35,10 @@ impl Drop for TemporaryIndex {
         }
     }
 }
-const INDEX_LOCK_MARKER: &[u8] = b"StoneSVN stash index lock v1\n";
+const INDEX_LOCK_MARKER: &[u8] = b"fkSVN stash index lock v1\n";
 fn index_lock(path: &Path) -> Result<fs::File, String> {
     use std::io::Write;
-    // The repository operation lock is already held, so another StoneSVN
+    // The repository operation lock is already held, so another fkSVN
     // process cannot own this marker. Never remove another Git tool's lock.
     if fs::read(path).is_ok_and(|bytes| bytes == INDEX_LOCK_MARKER) {
         fs::remove_file(path).map_err(|e| e.to_string())?;
@@ -124,7 +124,10 @@ pub async fn prepare(path: &Path, selection: Vec<Selection>) -> Result<IndexDelt
             .collect();
         if starts.is_empty() {
             if !diff.is_empty() {
-                return Err("This staged file cannot be partially stashed; preserve it outside StoneSVN first".into());
+                return Err(
+                    "This staged file cannot be partially stashed; preserve it outside fkSVN first"
+                        .into(),
+                );
             }
             continue;
         }
@@ -172,9 +175,9 @@ pub async fn apply(
     }
     let index = git_path(path, "index").await?;
     let lock_path = index.with_extension("lock");
-    let private = git_path(path, "stonesvn-stash-index").await?;
-    let working_patch = git_path(path, "stonesvn-stash-work.patch").await?;
-    let index_patch = git_path(path, "stonesvn-stash-index.patch").await?;
+    let private = git_path(path, "fksvn-stash-index").await?;
+    let working_patch = git_path(path, "fksvn-stash-work.patch").await?;
+    let index_patch = git_path(path, "fksvn-stash-index.patch").await?;
     let lock = index_lock(&lock_path)?;
     let _temporary = TemporaryIndex {
         lock: Some(lock),
@@ -271,9 +274,9 @@ pub(super) async fn restore_boundaries(
 ) -> Result<(), String> {
     let index = git_path(path, "index").await?;
     let lock_path = index.with_extension("lock");
-    let expected = git_path(path, "stonesvn-recovery-expected-index").await?;
-    let candidate = git_path(path, "stonesvn-recovery-candidate-index").await?;
-    let patchfile = git_path(path, "stonesvn-recovery-index.patch").await?;
+    let expected = git_path(path, "fksvn-recovery-expected-index").await?;
+    let candidate = git_path(path, "fksvn-recovery-candidate-index").await?;
+    let patchfile = git_path(path, "fksvn-recovery-index.patch").await?;
     let lock = index_lock(&lock_path)?;
     let _temporary = TemporaryIndex {
         lock: Some(lock),

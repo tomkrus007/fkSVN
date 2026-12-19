@@ -9,22 +9,22 @@ Stable releases use `vX.Y.Z`. Do not create stable tags manually or move publish
 1. Complete code and user documentation, and write the full GitHub Release notes in `docs/releases/vX.Y.Z.md`.
 2. Add website summaries in `docs/releases/vX.Y.Z.website.json`, using `v1.1.2.website.json` as the schema reference. Include `en`, `zh-CN`, `zh-TW`, `ja`, and `ko`, each with a `title` and nonempty `items` array. The pipeline synchronizes reviewed copy without a machine-translation service.
 3. Run `npm run release:prepare -- X.Y.Z` to synchronize six npm/Tauri/Cargo/lockfile version values. The version must increase and release notes must already be complete. Empty Markdown notes are rejected before any version is changed. Run `npm run release:check` afterward to validate the six versions, full notes, and all five website summaries without modifying files.
-4. Review, commit, and push to `main`. Version/release-note changes trigger **Stable Release**. If the push token does not trigger Actions, run it manually in Actions or use:
+4. Review, commit, and push to `main`. Version/release-note changes trigger **fkSVN Stable Release**. If the push token does not trigger Actions, run it manually in Actions or use:
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main
 ```
 
 You do not need to create a tag, upload installers, or update the website manually.
 
 ### Temporary local Apple Silicon runner
 
-If the GitHub-hosted Apple Silicon runner remains unavailable, register a trusted macOS ARM64 runner with the dedicated `stonesvn-release-temp` label and `--ephemeral`. Do not install it as a persistent service. Provision SVN and svnadmin before starting it; this opt-in mode uses those tools for tests without upgrading Homebrew. Packaging reuses the SHA256-pinned ARM SVN runtime from v1.6.0 rather than copying the local Homebrew libraries. It verifies ARM64, licenses, relative dependencies, signatures and a maximum macOS 15.0 deployment target for every runtime binary and the new application. This preserves the published runtime baseline even when the temporary machine runs a newer macOS. Dispatch the current `main` with `-f local_macos_arm=true`. Only the Apple Silicon job changes runner; all four platform checks, packaging, signatures, asset validation and publication gates remain required. Workflow changes need a fresh run at their new commit. After its single job, verify the runner is deregistered, stop its process, and remove its credentials and temporary checkout. Never use an untrusted pull-request checkout on this runner.
+If the GitHub-hosted Apple Silicon runner remains unavailable, register a trusted macOS ARM64 runner with the dedicated `fksvn-release-temp` label and `--ephemeral`. Do not install it as a persistent service. Provision SVN and svnadmin before starting it; this opt-in mode uses those tools for tests without upgrading Homebrew. Packaging reuses the SHA256-pinned ARM SVN runtime from v1.6.0 rather than copying the local Homebrew libraries. It verifies ARM64, licenses, relative dependencies, signatures and a maximum macOS 15.0 deployment target for every runtime binary and the new application. This preserves the published runtime baseline even when the temporary machine runs a newer macOS. Dispatch the current `main` with `-f local_macos_arm=true`. Only the Apple Silicon job changes runner; all four platform checks, packaging, signatures, asset validation and publication gates remain required. Workflow changes need a fresh run at their new commit. After its single job, verify the runner is deregistered, stop its process, and remove its credentials and temporary checkout. Never use an untrusted pull-request checkout on this runner.
 
-The downloader uses system curl with bounded retries and the existing proxy environment. A temporary runner may set `STONESVN_PINNED_SVN_ARCHIVE` to an offline cache of the same official archive. The build snapshots and verifies its pinned SHA256 before extraction; an invalid cache fails without installing it.
+The downloader uses system curl with bounded retries and the existing proxy environment. A temporary runner may set `FKSVN_PINNED_SVN_ARCHIVE` to an offline cache of the same official archive. The build snapshots and verifies its pinned SHA256 before extraction; an invalid cache fails without installing it.
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f local_macos_arm=true
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main -f local_macos_arm=true
 ```
 
 ## Codex handoff and release completion
@@ -36,13 +36,13 @@ Run from the app repository root:
 ```bash
 npm run release:check
 candidate=$(git rev-parse HEAD)
-gh run list --repo firzen/StoneSVN --workflow tauri-build.yml --commit "$candidate" --json databaseId,displayTitle,status,conclusion,url
+gh run list --repo tomkrus007/fkSVN --workflow tauri-build.yml --commit "$candidate" --json databaseId,displayTitle,status,conclusion,url
 ```
 
 If the intended unpublished version is already prepared, run `release:check` directly; do not run `release:prepare` again with the current version. Inspect existing matching runs before dispatching another one. New run titles distinguish `Release stable` from `Validate stable`. If no publication run started after the push, use the explicit dispatch command above. Watch the selected run to completion:
 
 ```bash
-gh run watch RUN_ID --repo firzen/StoneSVN --exit-status
+gh run watch RUN_ID --repo tomkrus007/fkSVN --exit-status
 ```
 
 A release request is complete only after all of these checks:
@@ -55,10 +55,10 @@ A release request is complete only after all of these checks:
 Useful read-only verification commands:
 
 ```bash
-gh api repos/firzen/StoneSVN/releases/latest --jq '{tag: .tag_name, draft, prerelease, assetCount: (.assets | length), url: .html_url}'
-gh api repos/firzen/StoneSVN/commits/vX.Y.Z --jq .sha
-gh api -H 'Accept: application/vnd.github.raw+json' repos/stonesvn/stonesvn.github.io/contents/source/release.json --jq '{tag, sourceSha}'
-gh run list --repo stonesvn/stonesvn.github.io --workflow sync-release.yml --json databaseId,status,conclusion,url
+gh api repos/tomkrus007/fkSVN/releases/latest --jq '{tag: .tag_name, draft, prerelease, assetCount: (.assets | length), url: .html_url}'
+gh api repos/tomkrus007/fkSVN/commits/vX.Y.Z --jq .sha
+gh api -H 'Accept: application/vnd.github.raw+json' repos/tomkrus007/fkSVN/contents/source/release.json --jq '{tag, sourceSha}'
+gh run list --repo tomkrus007/fkSVN --workflow sync-release.yml --json databaseId,status,conclusion,url
 ```
 
 Keep the user updated while native builds run. The final report should include the version/release URL, checked targets, website result, and any remaining failure. Preserve unrelated draft files; publish website source only from its separate repository, not the app's ignored `website/` preview mirror.
@@ -77,7 +77,7 @@ Check/build failures create neither tag nor Release. Upload failures leave a pri
 Website failure does not retract a published release. The next scheduled check automatically retries, including deployment failures after the summary was committed. For an immediate retry, run **Sync Release and Deploy** in the website repository, using Latest, or:
 
 ```bash
-gh workflow run sync-release.yml --repo stonesvn/stonesvn.github.io --ref main
+gh workflow run sync-release.yml --repo tomkrus007/fkSVN --ref main
 ```
 
 Only the current Latest stable release may synchronize, preventing old jobs from restoring older versions. Website pushes use normal fast-forward updates. Concurrent maintenance causes failure rather than overwriting content; rerun afterward.
@@ -92,10 +92,10 @@ Run the website workflow manually for immediate synchronization. Template/style 
 
 ## Validate the workflow itself
 
-Select `validate_only` in **Stable Release**, or run:
+Select `validate_only` in **fkSVN Stable Release**, or run:
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f validate_only=true
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main -f validate_only=true
 ```
 
 This checks and packages all four platforms, retains build artifacts for seven days, and creates no tag/release or website changes. Use it to validate pipeline changes.
@@ -112,6 +112,6 @@ Every platform still runs `npm run check`. Packaging uses `src-tauri/tauri.ci.co
 
 Compare two `validate_only=true` runs of the same source to measure cold and warm cache performance without publishing. Inspect individual step durations and Rust `Finished` messages; the slowest desktop job determines release time. Website synchronization is a separate build/deployment and should be measured separately.
 
-The official repository is `firzen/StoneSVN`; installers are distributed through GitHub Releases. The application identifier remains `com.orcasvn.desktop` for existing local-data compatibility. Historical WinGet distribution identifiers are not reused.
+The official repository is `tomkrus007/fkSVN`; installers are distributed through GitHub Releases. The application identifier remains `com.orcasvn.desktop` for existing local-data compatibility. Historical WinGet distribution identifiers are not reused.
 
 macOS packaging replaces system SQLite references with a private Homebrew SQLite library, including when reusing the pinned ARM runtime. SQLite must match the SVN architecture; ARM deployment-target verification still applies after replacement.

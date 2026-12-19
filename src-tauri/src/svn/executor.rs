@@ -1,5 +1,7 @@
+use super::credentials::{self, Credential};
 use super::ssl_compat::{self, SslCompatibility};
-use std::path::PathBuf;
+use std::collections::HashMap;
+use std::path::{Path, PathBuf};
 use std::process::Stdio;
 use std::sync::{OnceLock, RwLock};
 use std::time::Duration;
@@ -7,64 +9,87 @@ use thiserror::Error;
 use tokio::process::Command;
 use tokio::time::timeout;
 
-#[derive(Clone)]
-struct Credentials {
-    server: String,
-    username: String,
-    password: String,
-}
-static CREDENTIALS: OnceLock<RwLock<Vec<Credentials>>> = OnceLock::new();
+// Options that consume the following argument. Used when scanning positional
+// repository targets outside `--` so option values (for example a commit
+// message containing a URL) are never mistaken for authentication targets.
+const URL_SCAN_OPTIONS_WITH_VALUES: &[&str] = &[
+    "-m",
+    "--message",
+    "-F",
+    "--file",
+    "-r",
+    "--revision",
+    "-c",
+    "--change",
+    "-l",
+    "--limit",
+    "--depth",
+    "--username",
+    "--password",
+    "--config-option",
+    "--diff-cmd",
+    "--extensions",
+    "-x",
+    "--accept",
+    "--changelist",
+    "--targets",
+    "--encoding",
+    "--with-revprop",
+    "--editor-cmd",
+    "--search",
+    "--search-and",
+    "--pattern",
+    "--compatible-version",
+    "--store-pristine",
+    "--max-http-requests",
+    "--config-dir",
+    "--native-eol",
+];
 
-pub fn configure_credentials(
-    server: &str,
-    username: String,
-    password: String,
-) -> Result<(), SvnError> {
-    let url = tauri::Url::parse(server)
-        .map_err(|_| SvnError::InvalidArguments("Invalid server URL".into()))?;
-    if !matches!(url.scheme(), "https" | "http")
-        || url.host_str().is_none()
-        || username.trim().is_empty()
-        || password.is_empty()
-        || username.contains(['\r', '\n'])
-        || password.contains(['\r', '\n'])
-    {
-        return Err(SvnError::InvalidArguments("Invalid SVN credentials".into()));
+fn command_urls<'a>(args: &'a [&'a str]) -> Vec<&'a str> {
+    let Some(command) = args.first() else {
+        return Vec::new();
+    };
+    if let Some(separator) = args.iter().position(|arg| *arg == "--") {
+        return args[separator + 1..]
+            .iter()
+            .copied()
+            .filter(|arg| arg.contains("://"))
+            .collect();
     }
-    let server = url.origin().ascii_serialization();
-    let mut entries = CREDENTIALS
-        .get_or_init(Default::default)
-        .write()
-        .map_err(|_| SvnError::CommandFailed("Credential lock unavailable".into()))?;
-    entries.retain(|entry| entry.server != server || entry.username != username);
-    entries.push(Credentials {
-        server,
-        username,
-        password,
-    });
-    Ok(())
-}
-
-fn credentials_for(entries: &[Credentials], urls: &[String]) -> Option<Credentials> {
-    if urls.is_empty() {
-        return None;
+    if matches!(*command, "checkout" | "switch" | "merge") {
+        return args[1..]
+            .iter()
+            .copied()
+            .filter(|arg| arg.contains("://"))
+            .collect();
     }
-    entries
-        .iter()
-        .rev()
-        .find(|entry| {
-            urls.iter().all(|value| {
-                tauri::Url::parse(value).is_ok_and(|url| {
-                    url.origin().ascii_serialization() == entry.server
-                        && (url.username().is_empty() || url.username() == entry.username)
-                })
-            })
-        })
-        .cloned()
+    // Commands such as list/log/info/export accept repository URLs positionally
+    // without `--`. Skip option values to avoid treating commit messages or
+    // property values as remote targets.
+    let mut urls = Vec::new();
+    let mut skip_next = false;
+    for arg in args.iter().skip(1) {
+        if skip_next {
+            skip_next = false;
+            continue;
+        }
+        if arg.starts_with('-') {
+            if URL_SCAN_OPTIONS_WITH_VALUES.contains(arg) {
+                skip_next = true;
+            }
+            continue;
+        }
+        if arg.contains("://") {
+            urls.push(*arg);
+        }
+    }
+    urls
 }
 
 pub const SVN_TIMEOUT: Duration = Duration::from_secs(120);
 static SVN_EXECUTABLE: OnceLock<RwLock<PathBuf>> = OnceLock::new();
+static PASSWORD_FROM_STDIN_CACHE: OnceLock<RwLock<HashMap<PathBuf, bool>>> = OnceLock::new();
 
 #[derive(Error, Debug)]
 pub enum SvnError {
@@ -76,7 +101,7 @@ pub enum SvnError {
     ParseError(String),
     #[error("无效的 SVN 参数：{0}")]
     InvalidArguments(String),
-    #[error("SVN 操作超时")]
+    #[error("SVN 操作超时：服务器未在规定时间内响应。请检查网络、VPN/代理、防火墙和服务器地址是否可访问；用户名或密码错误通常会立即返回认证失败，而不是超时")]
     Timeout,
 }
 
@@ -99,11 +124,7 @@ pub(super) async fn execute_svn_with_progress(
     progress: Option<&super::progress::Progress>,
 ) -> Result<String, SvnError> {
     let executable = current_svn_executable()?;
-    let credentials = CREDENTIALS
-        .get_or_init(Default::default)
-        .read()
-        .map_err(|_| SvnError::CommandFailed("Credential lock unavailable".into()))?
-        .clone();
+    let credentials = credentials::snapshot()?;
     execute_svn_with_configurations(
         executable,
         args,
@@ -140,7 +161,7 @@ async fn execute_svn_with_configurations(
     args: &[&str],
     path: Option<&str>,
     configurations: Vec<SslCompatibility>,
-    credentials: Vec<Credentials>,
+    credentials: Vec<Credential>,
     deadline: Duration,
     progress: Option<&super::progress::Progress>,
 ) -> Result<String, SvnError> {
@@ -151,13 +172,14 @@ async fn execute_svn_with_configurations(
             .iter()
             .take_while(|arg| **arg != "--")
             .any(|arg| matches!(*arg, "-u" | "--show-updates"));
+    let explicit_urls = command_urls(args);
     let local_info = args.first() == Some(&"info")
         && !args.iter().take_while(|arg| **arg != "--").any(|arg| {
             matches!(*arg, "-r" | "--revision")
                 || arg.starts_with("-r")
                 || arg.starts_with("--revision=")
         })
-        && ssl_compat::explicit_urls(args).is_empty();
+        && explicit_urls.is_empty();
     let local_status = args.first() == Some(&"status") && !remote_status;
     let local_working_diff = matches!(args, ["diff", "--", target] if !target.contains("://"));
     let local_only = local_working_diff
@@ -166,11 +188,24 @@ async fn execute_svn_with_configurations(
         || matches!(
             args.first(),
             Some(&"add" | &"revert" | &"resolve" | &"cleanup" | &"auth")
-        );
-    let mut urls: Vec<String> = ssl_compat::explicit_urls(args)
-        .into_iter()
-        .map(str::to_owned)
-        .collect();
+        )
+        || (explicit_urls.is_empty()
+            && matches!(
+                args.first(),
+                Some(
+                    &"delete"
+                        | &"move"
+                        | &"mkdir"
+                        | &"propset"
+                        | &"propdel"
+                        | &"propget"
+                        | &"proplist"
+                        | &"propedit"
+                        | &"changelist"
+                        | &"copy"
+                )
+            ));
+    let mut urls: Vec<String> = explicit_urls.into_iter().map(str::to_owned).collect();
     if !local_only && urls.is_empty() && (!configurations.is_empty() || !credentials.is_empty()) {
         if let Some(path) = path {
             // Local WC metadata identifies the server before a network request.
@@ -195,9 +230,12 @@ async fn execute_svn_with_configurations(
     let credentials = if local_only {
         None
     } else {
-        credentials_for(&credentials, &urls)
+        credentials::credentials_for(&credentials, &urls)
     };
-    execute_svn_with_credentials(
+    let used_identity = credentials
+        .as_ref()
+        .map(|credential| (credential.server.clone(), credential.username.clone()));
+    let result = execute_svn_with_credentials(
         executable,
         args,
         path,
@@ -206,7 +244,13 @@ async fn execute_svn_with_configurations(
         deadline,
         progress,
     )
-    .await
+    .await;
+    if result.is_ok() {
+        if let Some((server, username)) = used_identity {
+            credentials::mark_used(&server, &username);
+        }
+    }
+    result
 }
 
 #[derive(serde::Serialize)]
@@ -253,6 +297,7 @@ pub async fn configure_svn_executable(
                     "system"
                 };
                 *configured = candidate.clone();
+                clear_password_from_stdin_cache();
                 return Ok(SvnRuntimeInfo {
                     version: version.trim().to_string(),
                     path: candidate,
@@ -388,6 +433,92 @@ fn build_command_args(args: &[String]) -> Vec<String> {
     command_args
 }
 
+fn password_from_stdin_cache() -> &'static RwLock<HashMap<PathBuf, bool>> {
+    PASSWORD_FROM_STDIN_CACHE.get_or_init(|| RwLock::new(HashMap::new()))
+}
+
+fn clear_password_from_stdin_cache() {
+    if let Ok(mut cache) = password_from_stdin_cache().write() {
+        cache.clear();
+    }
+}
+
+fn cached_password_from_stdin_support(executable: &Path) -> Option<bool> {
+    password_from_stdin_cache()
+        .read()
+        .ok()
+        .and_then(|cache| cache.get(executable).copied())
+}
+
+fn cache_password_from_stdin_support(executable: &Path, supported: bool) {
+    if let Ok(mut cache) = password_from_stdin_cache().write() {
+        cache.insert(executable.to_path_buf(), supported);
+    }
+}
+
+#[cfg(unix)]
+fn apply_svn_locale(command: &mut Command) {
+    // macOS ships en_US.UTF-8; C.UTF-8 is available on Linux without
+    // installing or generating an additional language locale.
+    #[cfg(target_os = "macos")]
+    const SVN_LOCALE: &str = "en_US.UTF-8";
+    #[cfg(not(target_os = "macos"))]
+    const SVN_LOCALE: &str = "C.UTF-8";
+    command.env("LC_ALL", SVN_LOCALE);
+}
+
+#[cfg(windows)]
+fn apply_no_window(command: &mut Command) {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    command.creation_flags(CREATE_NO_WINDOW);
+}
+
+async fn ensure_password_from_stdin_supported(executable: &Path) -> Result<(), SvnError> {
+    if let Some(supported) = cached_password_from_stdin_support(executable) {
+        return if supported {
+            Ok(())
+        } else {
+            Err(unsupported_password_from_stdin_error())
+        };
+    }
+    let mut probe = Command::new(executable);
+    probe.args(["--non-interactive", "help", "-v", "info"]);
+    probe
+        .stdin(Stdio::null())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .kill_on_drop(true);
+    #[cfg(unix)]
+    apply_svn_locale(&mut probe);
+    #[cfg(windows)]
+    apply_no_window(&mut probe);
+    let output = timeout(Duration::from_secs(5), probe.output())
+        .await
+        .map_err(|_| SvnError::CommandFailed("检测 SVN 密码标准输入支持情况超时".to_string()))?
+        .map_err(|error| {
+            if error.kind() == std::io::ErrorKind::NotFound {
+                SvnError::SvnNotFound
+            } else {
+                SvnError::CommandFailed(error.to_string())
+            }
+        })?;
+    let mut help = String::from_utf8_lossy(&output.stdout).into_owned();
+    help.push_str(&String::from_utf8_lossy(&output.stderr));
+    let supported = output.status.success() && help.contains("--password-from-stdin");
+    cache_password_from_stdin_support(executable, supported);
+    if supported {
+        Ok(())
+    } else {
+        Err(unsupported_password_from_stdin_error())
+    }
+}
+
+fn unsupported_password_from_stdin_error() -> SvnError {
+    SvnError::CommandFailed(
+        "当前 SVN 可执行文件不支持 --password-from-stdin，无法安全地传递认证密码".to_string(),
+    )
+}
+
 async fn execute_svn_inner(
     executable: PathBuf,
     args: &[&str],
@@ -419,7 +550,7 @@ async fn execute_svn_with_credentials(
     args: &[&str],
     path: Option<&str>,
     compatibility: Option<&SslCompatibility>,
-    credentials: Option<Credentials>,
+    credentials: Option<Credential>,
     deadline: Duration,
     progress: Option<&super::progress::Progress>,
 ) -> Result<String, SvnError> {
@@ -429,6 +560,7 @@ async fn execute_svn_with_credentials(
         config.apply(&mut cmd);
     }
     if let Some(credentials) = &credentials {
+        ensure_password_from_stdin_supported(&executable).await?;
         cmd.args([
             "--username",
             &credentials.username,
@@ -443,15 +575,7 @@ async fn execute_svn_with_credentials(
     // Rust passes UTF-8 arguments. Override LC_ALL (which takes precedence over
     // LANG and LC_CTYPE) for the child only, keeping its output UTF-8 as well.
     #[cfg(unix)]
-    {
-        // macOS ships en_US.UTF-8; C.UTF-8 is available on Linux without
-        // installing or generating an additional language locale.
-        #[cfg(target_os = "macos")]
-        const SVN_LOCALE: &str = "en_US.UTF-8";
-        #[cfg(not(target_os = "macos"))]
-        const SVN_LOCALE: &str = "C.UTF-8";
-        cmd.env("LC_ALL", SVN_LOCALE);
-    }
+    apply_svn_locale(&mut cmd);
     cmd.stdout(Stdio::piped());
     cmd.stderr(Stdio::piped());
     // Dropping the output future on timeout kills the child rather than leaving
@@ -462,10 +586,7 @@ async fn execute_svn_with_credentials(
     }
 
     #[cfg(windows)]
-    {
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
+    apply_no_window(&mut cmd);
 
     collect_command_output_with_password(
         &mut cmd,
@@ -496,14 +617,36 @@ async fn collect_command_output_with_password(
     let operation = async {
         use tokio::io::AsyncWriteExt;
         let mut child = cmd.spawn()?;
+        let mut stdin_error = None;
         if let Some(password) = password {
             if let Some(mut stdin) = child.stdin.take() {
-                stdin.write_all(password.as_bytes()).await?;
-                stdin.write_all(b"\n").await?;
+                // Always close stdin after writing. If the child exits before
+                // reading the password, writing returns BrokenPipe; keep
+                // waiting so its real SVN diagnostics win over the pipe error.
+                let write_result = async {
+                    stdin.write_all(password.as_bytes()).await?;
+                    // SVN reads the password with svn_stream_readline() using
+                    // APR_EOL_STR, which is CRLF on Windows. A bare LF would
+                    // remain part of the password on Windows.
+                    if cfg!(windows) {
+                        stdin.write_all(b"\r\n").await?;
+                    } else {
+                        stdin.write_all(b"\n").await?;
+                    }
+                    stdin.shutdown().await
+                }
+                .await;
+                drop(stdin);
+                if let Err(error) = write_result {
+                    if error.kind() != std::io::ErrorKind::BrokenPipe {
+                        stdin_error = Some(error);
+                    }
+                }
             }
         }
         let Some(progress) = progress else {
-            return child.wait_with_output().await;
+            let output = child.wait_with_output().await?;
+            return Ok::<_, std::io::Error>((output, stdin_error));
         };
         use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
         let mut reader = BufReader::new(child.stdout.take().unwrap());
@@ -531,11 +674,14 @@ async fn collect_command_output_with_password(
         };
         let (status, _, _) =
             tokio::try_join!(child.wait(), read_stdout, errors.read_to_end(&mut stderr))?;
-        Ok(std::process::Output {
-            status,
-            stdout,
-            stderr,
-        })
+        Ok((
+            std::process::Output {
+                status,
+                stdout,
+                stderr,
+            },
+            stdin_error,
+        ))
     };
     // Checkout can transfer large files without emitting progress for minutes.
     // Leave network timeouts to SVN rather than interrupting a healthy checkout
@@ -554,8 +700,12 @@ async fn collect_command_output_with_password(
             SvnError::CommandFailed(error.to_string())
         }
     })?;
+    let (output, stdin_error) = output;
     let stdout = String::from_utf8_lossy(&output.stdout).into_owned();
     if output.status.success() {
+        if let Some(error) = stdin_error {
+            return Err(SvnError::CommandFailed(error.to_string()));
+        }
         Ok(stdout)
     } else {
         let stderr = String::from_utf8_lossy(&output.stderr);
@@ -574,12 +724,13 @@ async fn collect_command_output_with_password(
 mod tests {
     #[test]
     fn session_credentials_do_not_cross_servers_ports_or_explicit_accounts() {
-        let entries = vec![super::Credentials {
+        let entries = vec![Credential {
             server: "https://auth-test.invalid:8443".into(),
             username: "qi".into(),
             password: "secret".into(),
+            remembered: false,
         }];
-        assert!(super::credentials_for(
+        assert!(credentials::credentials_for(
             &entries,
             &["https://auth-test.invalid:8443/svn/repo".into()]
         )
@@ -590,15 +741,57 @@ mod tests {
             "http://auth-test.invalid:8443/svn/repo",
             "https://other@auth-test.invalid:8443/svn/repo",
         ] {
-            assert!(super::credentials_for(&entries, &[url.into()]).is_none());
+            assert!(credentials::credentials_for(&entries, &[url.into()]).is_none());
         }
-        assert!(super::credentials_for(&entries, &[]).is_none());
-        assert!(super::configure_credentials(
-            "svn://auth-test.invalid",
+        assert!(credentials::credentials_for(&entries, &[]).is_none());
+
+        let svn_entries = vec![
+            Credential {
+                server: "svn://auth-test.invalid".into(),
+                username: "qi".into(),
+                password: "secret".into(),
+                remembered: false,
+            },
+            Credential {
+                server: "svn://auth-test.invalid:39691".into(),
+                username: "qi".into(),
+                password: "secret".into(),
+                remembered: false,
+            },
+        ];
+        assert_eq!(
+            credentials::credentials_for(
+                &svn_entries,
+                &["svn://qi@AUTH-TEST.invalid:3690/svn/repo".into()]
+            )
+            .unwrap()
+            .server,
+            "svn://auth-test.invalid"
+        );
+        assert_eq!(
+            credentials::credentials_for(
+                &svn_entries,
+                &["svn://AUTH-TEST.invalid:39691/svn/repo".into()]
+            )
+            .unwrap()
+            .server,
+            "svn://auth-test.invalid:39691"
+        );
+        let configured = credentials::configure_credentials(
+            "svn://auth-test.invalid:3690/repo",
             "qi".into(),
-            "secret".into()
+            "secret".into(),
         )
-        .is_err());
+        .unwrap();
+        assert_eq!(
+            configured,
+            credentials::CredentialInfo {
+                server: "svn://auth-test.invalid".into(),
+                username: "qi".into(),
+                remembered: false,
+            }
+        );
+        credentials::remove_credential("svn://auth-test.invalid", "qi").unwrap();
     }
 
     #[cfg(unix)]
@@ -606,7 +799,7 @@ mod tests {
     fn authentication_retry_uses_stdin_and_keeps_tls_and_server_scope() {
         use std::os::unix::fs::PermissionsExt;
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-auth-{}-{}",
+            "fksvn-auth-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -619,8 +812,11 @@ mod tests {
             &executable,
             r#"#!/bin/sh
 for arg in "$@"; do
+  if [ "$arg" = help ]; then echo '  --password-from-stdin'; exit 0; fi
+  if [ "$arg" = --password ]; then exit 3; fi
   if [ "$arg" = --show-item ]; then echo https://auth.example:8443/svn/repo; exit 0; fi
 done
+if env | grep -q 'test secret'; then exit 4; fi
 printf '%s\n' "${OPENSSL_CONF-unset}" "$@"
 for arg in "$@"; do
   if [ "$arg" = --password-from-stdin ]; then
@@ -634,10 +830,11 @@ done
         )
         .unwrap();
         std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
-        let credentials = vec![Credentials {
+        let credentials = vec![Credential {
             server: "https://auth.example:8443".into(),
             username: "demo".into(),
             password: "test secret".into(),
+            remembered: false,
         }];
         let config = SslCompatibility::new("auth.example:8443", true, &root).unwrap();
         tokio::runtime::Builder::new_current_thread()
@@ -657,14 +854,21 @@ done
                 .await
                 .unwrap();
                 assert!(output.contains("authenticated"));
+                assert!(output.contains("--password-from-stdin"));
+                assert!(output.contains("--username"));
+                assert!(output.contains("demo"));
                 assert!(output.contains("--no-auth-cache"));
                 assert!(output.contains("--trust-server-cert-failures"));
                 assert!(output.contains("legacy-tls.cnf"));
                 assert!(!output.contains("test secret"));
+                assert!(!output.lines().any(|line| line.trim() == "--password"));
                 for args in [
                     vec!["status", "--", "."],
                     vec!["info", "--", "."],
                     vec!["info", "-r", "HEAD", "--", "https://other.example/repo"],
+                    vec!["add", "--", "file.txt"],
+                    vec!["delete", "--", "file.txt"],
+                    vec!["diff", "--", "local.txt"],
                 ] {
                     let output = execute_svn_with_configurations(
                         executable.clone(),
@@ -677,7 +881,10 @@ done
                     )
                     .await
                     .unwrap();
-                    assert!(!output.contains("--password-from-stdin"));
+                    assert!(
+                        !output.contains("--password-from-stdin"),
+                        "{args:?}: {output}"
+                    );
                 }
             });
         std::fs::remove_dir_all(root).unwrap();
@@ -713,6 +920,528 @@ done
                     "authenticated"
                 );
             });
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn broken_pipe_still_reports_svn_diagnostics() {
+        let password = "p".repeat(1_000_000);
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(async {
+                let mut cmd = tokio::process::Command::new("/bin/sh");
+                cmd.args([
+                    "-c",
+                    "printf 'svn: E170001: Authentication failed\\n' >&2; exit 1",
+                ]);
+                cmd.stdin(std::process::Stdio::piped())
+                    .stdout(std::process::Stdio::piped())
+                    .stderr(std::process::Stdio::piped())
+                    .kill_on_drop(true);
+                let error = super::collect_command_output_with_password(
+                    &mut cmd,
+                    std::time::Duration::from_secs(5),
+                    Some(&password),
+                    false,
+                    None,
+                )
+                .await
+                .unwrap_err()
+                .to_string();
+                assert!(error.contains("E170001"), "{error}");
+                assert!(!error.contains(&password), "password leaked into error");
+            });
+    }
+
+    #[test]
+    fn target_url_extraction_covers_svn_and_ignores_option_values() {
+        assert_eq!(
+            super::command_urls(&["list", "--xml", "--", "svn://host.invalid/repo"]),
+            ["svn://host.invalid/repo"]
+        );
+        assert_eq!(
+            super::command_urls(&["list", "--xml", "svn://host.invalid/repo"]),
+            ["svn://host.invalid/repo"]
+        );
+        assert_eq!(
+            super::command_urls(&["checkout", "svn://host.invalid/repo", "wc"]),
+            ["svn://host.invalid/repo"]
+        );
+        assert_eq!(
+            super::command_urls(&["merge", "-r", "1:2", "svn://user@host.invalid:3691/repo",]),
+            ["svn://user@host.invalid:3691/repo"]
+        );
+        assert!(super::command_urls(&[
+            "commit",
+            "-m",
+            "https://host.invalid/repo",
+            "--",
+            "file.txt"
+        ])
+        .is_empty());
+        assert!(
+            super::command_urls(&["commit", "--message", "svn://host.invalid/repo"]).is_empty()
+        );
+        assert!(super::command_urls(&["propset", "prop", "val", "--", "file.txt"]).is_empty());
+        assert_eq!(
+            super::command_urls(&[
+                "diff",
+                "-r",
+                "1:2",
+                "--",
+                "svn://host.invalid/a",
+                "https://host.invalid/b",
+            ]),
+            ["svn://host.invalid/a", "https://host.invalid/b"]
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn svn_credentials_are_injected_for_authenticated_targets_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!(
+            "fksvn-svn-auth-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let executable = root.join("svn");
+        std::fs::write(
+            &executable,
+            r#"#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = help ]; then echo '  --password-from-stdin'; exit 0; fi
+  if [ "$arg" = --show-item ]; then echo svn://wc-auth.example:3690/repo; exit 0; fi
+done
+printf 'env-password=%s\n' "$(env | grep -c 'svn test secret' || true)"
+printf 'args:'; printf ' %s' "$@"; echo
+for arg in "$@"; do
+  if [ "$arg" = --password-from-stdin ]; then
+    IFS= read -r password
+    [ "$password" = 'svn test secret' ] || exit 1
+    echo authenticated
+    exit 0
+  fi
+done
+"#,
+        )
+        .unwrap();
+        std::fs::set_permissions(&executable, std::fs::Permissions::from_mode(0o700)).unwrap();
+        let credentials = vec![
+            Credential {
+                server: "svn://wc-auth.example".into(),
+                username: "svnuser".into(),
+                password: "svn test secret".into(),
+                remembered: false,
+            },
+            Credential {
+                server: "https://wc-auth.example".into(),
+                username: "svnuser".into(),
+                password: "svn test secret".into(),
+                remembered: false,
+            },
+        ];
+        tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap()
+            .block_on(async {
+                for (args, cwd) in [
+                    (
+                        vec!["info", "-r", "HEAD", "--", "svn://wc-auth.example/repo"],
+                        None,
+                    ),
+                    (
+                        vec!["list", "--xml", "--", "svn://wc-auth.example:3690/repo"],
+                        None,
+                    ),
+                    (vec!["blame", "--", "svn://wc-auth.example/repo/file"], None),
+                    (
+                        vec!["checkout", "svn://wc-auth.example:3690/repo", "wc"],
+                        None,
+                    ),
+                    (vec!["diff", "--", "svn://wc-auth.example/repo/file"], None),
+                    (vec!["browse", "svn://wc-auth.example/repo"], None),
+                    (
+                        vec!["status", "--show-updates", "--", "."],
+                        Some(root.to_str().unwrap()),
+                    ),
+                    (vec!["update", "--", "."], Some(root.to_str().unwrap())),
+                    (
+                        vec![
+                            "diff",
+                            "--",
+                            "svn://wc-auth.example/a",
+                            "svn://WC-AUTH.example:3690/b",
+                        ],
+                        None,
+                    ),
+                ] {
+                    let output = execute_svn_with_configurations(
+                        executable.clone(),
+                        &args,
+                        cwd,
+                        Vec::new(),
+                        credentials.clone(),
+                        SVN_TIMEOUT,
+                        None,
+                    )
+                    .await
+                    .unwrap();
+                    assert!(output.contains("authenticated"), "{args:?}: {output}");
+                    assert!(output.contains("--username svnuser"), "{args:?}: {output}");
+                    assert!(
+                        output.contains("--password-from-stdin"),
+                        "{args:?}: {output}"
+                    );
+                    assert!(output.contains("--no-auth-cache"), "{args:?}: {output}");
+                    assert!(!output.contains("--password "), "{args:?}: {output}");
+                    assert!(
+                        !output.contains("svn test secret"),
+                        "password leaked in {args:?}: {output}"
+                    );
+                    assert!(output.contains("env-password=0"), "{output}");
+                }
+                // Explicit account mismatch and cross-server URL lists never inject.
+                for args in [
+                    vec!["info", "--", "svn://other@wc-auth.example/repo"],
+                    vec![
+                        "diff",
+                        "--",
+                        "svn://wc-auth.example/a",
+                        "svn://other.example/b",
+                    ],
+                    vec!["info", "--", "https://other.example/repo"],
+                ] {
+                    let output = execute_svn_with_configurations(
+                        executable.clone(),
+                        &args,
+                        None,
+                        Vec::new(),
+                        credentials.clone(),
+                        SVN_TIMEOUT,
+                        None,
+                    )
+                    .await
+                    .unwrap();
+                    assert!(
+                        !output.contains("--password-from-stdin"),
+                        "{args:?}: {output}"
+                    );
+                    assert!(!output.contains("authenticated"), "{args:?}: {output}");
+                }
+            });
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn password_from_stdin_capability_is_probed_once_and_unsupported_svn_is_rejected() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = std::env::temp_dir().join(format!(
+            "fksvn-svn-capability-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        let supported = root.join("svn-supported");
+        std::fs::write(
+            &supported,
+            r#"#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = help ]; then
+    echo call >> "$0.help"
+    echo '  --password-from-stdin'
+    exit 0
+  fi
+done
+printf 'args:'; printf ' %s' "$@"; echo
+for arg in "$@"; do
+  if [ "$arg" = --password-from-stdin ]; then
+    IFS= read -r password
+    echo authenticated
+    exit 0
+  fi
+done
+"#,
+        )
+        .unwrap();
+        let unsupported = root.join("svn-unsupported");
+        std::fs::write(
+            &unsupported,
+            r#"#!/bin/sh
+for arg in "$@"; do
+  if [ "$arg" = help ]; then
+    echo '  --password old-style'
+    exit 0
+  fi
+  if [ "$arg" = --password ]; then exit 3; fi
+done
+echo actual-command-ran >> "$0.ran"
+echo should-not-run
+"#,
+        )
+        .unwrap();
+        for path in [&supported, &unsupported] {
+            std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        let credentials = vec![Credential {
+            server: "svn://capability.example".into(),
+            username: "tester".into(),
+            password: "capability-secret".into(),
+            remembered: false,
+        }];
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            for index in 0..2 {
+                let output = execute_svn_with_configurations(
+                    supported.clone(),
+                    &["info", "--", "svn://capability.example/repo"],
+                    None,
+                    Vec::new(),
+                    credentials.clone(),
+                    SVN_TIMEOUT,
+                    None,
+                )
+                .await
+                .unwrap();
+                assert!(output.contains("authenticated"), "run {index}: {output}");
+                assert!(!output.contains("capability-secret"));
+            }
+            let help_calls = std::fs::read_to_string(supported.with_extension("help"))
+                .unwrap()
+                .lines()
+                .count();
+            assert_eq!(
+                help_calls, 1,
+                "capability probe must be cached by executable path"
+            );
+            super::clear_password_from_stdin_cache();
+
+            let error = execute_svn_with_configurations(
+                unsupported.clone(),
+                &["info", "--", "svn://capability.example/repo"],
+                None,
+                Vec::new(),
+                credentials.clone(),
+                SVN_TIMEOUT,
+                None,
+            )
+            .await
+            .unwrap_err()
+            .to_string();
+            assert!(error.contains("--password-from-stdin"), "{error}");
+            assert!(!error.contains("capability-secret"), "{error}");
+            assert!(
+                !unsupported.with_extension("ran").exists(),
+                "unsupported SVN must not be invoked with a fallback password option"
+            );
+        });
+        std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn authenticated_svnserve_supports_info_list_checkout_and_resolved_working_copy_url() {
+        for tool in ["svn", "svnadmin", "svnserve"] {
+            if std::process::Command::new(tool)
+                .arg("--version")
+                .output()
+                .is_err()
+            {
+                eprintln!("Skipping svnserve integration test: {tool} is unavailable");
+                return;
+            }
+        }
+        let root = std::env::temp_dir().join(format!(
+            "fksvn-svnserve-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        std::fs::create_dir_all(&root).unwrap();
+        struct Cleanup {
+            root: PathBuf,
+            child: Option<std::process::Child>,
+            server: Option<String>,
+        }
+        impl Drop for Cleanup {
+            fn drop(&mut self) {
+                if let Some(mut child) = self.child.take() {
+                    let _ = child.kill();
+                    let _ = child.wait();
+                }
+                if let Some(server) = self.server.take() {
+                    let _ = credentials::remove_credential(&server, "tester");
+                }
+                let _ = std::fs::remove_dir_all(&self.root);
+            }
+        }
+        let repo = root.join("repo");
+        let created = std::process::Command::new("svnadmin")
+            .arg("create")
+            .arg(&repo)
+            .output()
+            .unwrap();
+        assert!(created.status.success(), "{created:?}");
+        std::fs::write(
+            repo.join("conf/svnserve.conf"),
+            "[general]\n\
+anon-access = none\n\
+auth-access = write\n\
+password-db = passwd\n\
+realm = fkSVN Auth Test\n",
+        )
+        .unwrap();
+        std::fs::write(
+            repo.join("conf/passwd"),
+            "[users]\n\
+tester = svnserve-secret-password\n",
+        )
+        .unwrap();
+
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        drop(listener);
+        let child = std::process::Command::new("svnserve")
+            .args([
+                "-d",
+                "--foreground",
+                "--listen-host",
+                "127.0.0.1",
+                "--listen-port",
+                &port.to_string(),
+                "-r",
+            ])
+            .arg(&root)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .spawn()
+            .unwrap();
+        let mut cleanup = Cleanup {
+            root: root.clone(),
+            child: Some(child),
+            server: None,
+        };
+        let mut ready = false;
+        for _ in 0..200 {
+            if std::net::TcpStream::connect(("127.0.0.1", port)).is_ok() {
+                ready = true;
+                break;
+            }
+            if let Some(child) = cleanup.child.as_mut() {
+                if let Ok(Some(status)) = child.try_wait() {
+                    let mut stderr = String::new();
+                    if let Some(mut error) = child.stderr.take() {
+                        use std::io::Read;
+                        let _ = error.read_to_string(&mut stderr);
+                    }
+                    panic!("svnserve exited before listening: {status}: {stderr}");
+                }
+            }
+            std::thread::sleep(Duration::from_millis(25));
+        }
+        assert!(ready, "svnserve did not listen on 127.0.0.1:{port}");
+
+        let url = format!("svn://127.0.0.1:{port}/repo");
+        let server = format!("svn://127.0.0.1:{port}");
+        let _ = credentials::remove_credential(&server, "tester");
+        cleanup.server = Some(server.clone());
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let unauthenticated = timeout(
+                Duration::from_secs(30),
+                execute_svn(&["info", "--xml", "--", &url], None),
+            )
+            .await
+            .expect("unauthenticated info must not hang");
+            assert!(
+                unauthenticated.is_err(),
+                "anonymous access must fail for anon-access = none"
+            );
+
+            let info = credentials::configure_credentials(
+                &url,
+                "tester".into(),
+                "svnserve-secret-password".into(),
+            )
+            .unwrap();
+            assert_eq!(info.server, server);
+            assert_eq!(info.username, "tester");
+
+            let info_output = timeout(
+                Duration::from_secs(30),
+                execute_svn(&["info", "--xml", "--", &url], None),
+            )
+            .await
+            .expect("authenticated info must not hang")
+            .unwrap();
+            assert!(info_output.contains(&url), "{info_output}");
+            assert!(!info_output.contains("svnserve-secret-password"));
+
+            let list_output = timeout(
+                Duration::from_secs(30),
+                execute_svn(&["list", "--xml", "--", &url], None),
+            )
+            .await
+            .expect("authenticated list must not hang")
+            .unwrap();
+            assert!(list_output.contains("<list"), "{list_output}");
+
+            let wc = root.join("wc");
+            let checkout_output = timeout(
+                Duration::from_secs(30),
+                execute_svn(&["checkout", "--", &url, wc.to_str().unwrap()], None),
+            )
+            .await
+            .expect("authenticated checkout must not hang")
+            .unwrap();
+            assert!(wc.join(".svn").is_dir());
+            assert!(!checkout_output.contains("svnserve-secret-password"));
+
+            // A network command without an explicit URL resolves the svn://
+            // working-copy URL before injecting credentials.
+            timeout(
+                Duration::from_secs(30),
+                execute_svn(&["update"], Some(wc.to_str().unwrap())),
+            )
+            .await
+            .expect("working-copy update must not hang")
+            .unwrap();
+
+            credentials::configure_credentials(
+                &url,
+                "tester".into(),
+                "wrong-svnserve-secret".into(),
+            )
+            .unwrap();
+            let failed = timeout(
+                Duration::from_secs(30),
+                execute_svn(&["info", "--xml", "--", &url], None),
+            )
+            .await
+            .expect("wrong password must not hang");
+            let error = failed.unwrap_err().to_string();
+            assert!(!error.contains("wrong-svnserve-secret"), "{error}");
+            assert!(!error.contains("svnserve-secret-password"), "{error}");
+        });
     }
 
     use super::*;
@@ -1070,7 +1799,7 @@ done
     #[test]
     fn ui_cancellation_kills_the_executor_child() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("stonesvn-cancel-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("fksvn-cancel-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let executable = root.join("svn");
         let marker = root.join("child.pid");
@@ -1187,10 +1916,25 @@ done
         });
     }
 
+    #[test]
+    fn timeout_message_identifies_network_causes_and_not_wrong_password() {
+        let message = SvnError::Timeout.to_string();
+        assert!(message.contains("SVN 操作超时"), "{message}");
+        assert!(message.contains("网络"), "{message}");
+        assert!(
+            message.contains("VPN") || message.contains("代理"),
+            "{message}"
+        );
+        assert!(
+            message.contains("密码错误") && message.contains("认证失败"),
+            "{message}"
+        );
+    }
+
     #[cfg(target_os = "macos")]
     #[test]
     fn finder_path_discovers_svn_and_opens_a_real_working_copy() {
-        const MARKER: &str = "STONESVN_FINDER_PATH_TEST_CHILD";
+        const MARKER: &str = "FKSVN_FINDER_PATH_TEST_CHILD";
         if std::env::var_os(MARKER).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args([
@@ -1210,8 +1954,7 @@ done
             );
             return;
         }
-        let root =
-            std::env::temp_dir().join(format!("stonesvn-finder-path-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("fksvn-finder-path-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         struct Cleanup(PathBuf);
         impl Drop for Cleanup {

@@ -44,7 +44,7 @@ async fn fixture() -> Fixture {
         .await
         .expect("Git must be installed for integration tests");
     let dir = std::env::temp_dir().join(format!(
-        "stonesvn-git-{}-{}",
+        "fksvn-git-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -489,7 +489,7 @@ async fn real_repositories_cover_submission_retry_and_recovery() {
         author_name: "Another Author".into(),
         author_email: "another@example.invalid".into(),
     };
-    command(&f.local, &["config", "stonesvn.external-edit", "true"]);
+    command(&f.local, &["config", "fksvn.external-edit", "true"]);
     let bytes = fs::read(f.local.join(".git/config")).unwrap();
     assert!(settings::save(&f.local, make_edit(edited.token))
         .await
@@ -877,7 +877,7 @@ async fn real_repositories_cover_submission_retry_and_recovery() {
     fs::write(f.local.join("a.txt"), "working\n").unwrap();
     fs::write(
         f.local.join(".git/index.lock"),
-        b"StoneSVN stash index lock v1\n",
+        b"fkSVN stash index lock v1\n",
     )
     .unwrap();
     super::stash::apply(
@@ -919,7 +919,7 @@ async fn real_repositories_cover_submission_retry_and_recovery() {
         fs::read_to_string(f.local.join("a.txt")).unwrap(),
         "working\n"
     );
-    // An external Git lock must never be treated as StoneSVN recovery state.
+    // An external Git lock must never be treated as fkSVN recovery state.
     fs::write(f.local.join(".git/index.lock"), b"external tool").unwrap();
     assert!(super::stash::apply(
         &f.local,
@@ -1037,13 +1037,12 @@ async fn real_repositories_cover_submission_retry_and_recovery() {
 }
 
 #[tokio::test]
-#[ignore = "downloads are tested explicitly with STONESVN_GIT_RUNTIME_ARCHIVE"]
+#[ignore = "downloads are tested explicitly with FKSVN_GIT_RUNTIME_ARCHIVE"]
 async fn pinned_runtime_offline_install_is_verified_and_atomic() {
     let archive = PathBuf::from(
-        std::env::var_os("STONESVN_GIT_RUNTIME_ARCHIVE").expect("Set runtime archive path"),
+        std::env::var_os("FKSVN_GIT_RUNTIME_ARCHIVE").expect("Set runtime archive path"),
     );
-    let directory =
-        std::env::temp_dir().join(format!("stonesvn-runtime-test-{}", std::process::id()));
+    let directory = std::env::temp_dir().join(format!("fksvn-runtime-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&directory);
     let installed = runtime::install(&directory, Some(&archive)).await.unwrap();
     assert!(Path::new(&installed).starts_with(&directory));
@@ -1064,12 +1063,12 @@ async fn pinned_runtime_offline_install_is_verified_and_atomic() {
         .await
         .unwrap()
         .contains("+runtime is real"));
-    if std::env::var_os("STONESVN_GIT_RUNTIME_NETWORK").is_some() {
+    if std::env::var_os("FKSVN_GIT_RUNTIME_NETWORK").is_some() {
         let received = run(
             &repository,
             &[
                 "ls-remote",
-                "https://github.com/firzen/StoneSVN.git",
+                "https://github.com/tomkrus007/fkSVN.git",
                 "HEAD",
             ],
         )

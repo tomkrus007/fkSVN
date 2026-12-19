@@ -20,14 +20,14 @@ import { invoke } from '@tauri-apps/api/core'
 import { gitConfigure } from '@/api/git'
 const { t } = useI18n()
 const emit = defineEmits<{ ready: [] }>()
-const executable = ref(localStorage.getItem('stonesvn-git-executable') || '')
+const executable = ref(localStorage.getItem('fksvn-git-executable') || '')
 const source = ref<{ url: string; sha256: string; version: string } | null>(null)
 const busy = ref(false)
 const error = ref('')
 async function check() {
   if (busy.value) return
   busy.value = true; error.value = ''
-  try { await gitConfigure(executable.value); localStorage.setItem('stonesvn-git-executable', executable.value); emit('ready') }
+  try { await gitConfigure(executable.value); localStorage.setItem('fksvn-git-executable', executable.value); emit('ready') }
   catch (e) { error.value = String(e).includes('GIT_RUNTIME_REQUIRED') ? t('git.runtimeRequired') : String(e) }
   finally { busy.value = false }
 }

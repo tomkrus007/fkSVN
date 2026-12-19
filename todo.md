@@ -91,14 +91,14 @@ Status: implemented; real installer acceptance remains pending on every platform
 
 ### Implemented
 
-- Support `stonesvn` and `stonesvn <path>`. The first existing directory argument not starting with `-` opens as the workspace; otherwise use the last workspace (`launch_workspace_path`).
-- Windows NSIS `installerHooks` (`src-tauri/installer/hooks.nsh`) adds/removes the installation directory in user PATH. Case-insensitivity lets `stonesvn` invoke `StoneSVN.exe`.
-- Linux deb/rpm create `/usr/bin/stonesvn -> /usr/bin/StoneSVN`; remove it on uninstall, not upgrade.
+- Support `fksvn` and `fksvn <path>`. The first existing directory argument not starting with `-` opens as the workspace; otherwise use the last workspace (`launch_workspace_path`).
+- Windows NSIS `installerHooks` (`src-tauri/installer/hooks.nsh`) adds/removes the installation directory in user PATH. Case-insensitivity lets `fksvn` invoke `fkSVN.exe`.
+- Linux deb/rpm create `/usr/bin/fksvn -> /usr/bin/fkSVN`; remove it on uninstall, not upgrade.
 - Startup asynchronously checks GitHub `releases/latest` with a ten-second timeout and stable `x.y.z` comparison. A newer version adds status-bar/Settings notices linking to Releases. Failures are silent; Settings provides Check for Updates. Version still comes from `package.json`.
 - Downloads open the release page; Tauri updater integration would require signing keys/artifact changes.
 
 ### Pending acceptance and limitations
 
-- Verify `stonesvn` from a new Windows terminal after installation and no stale PATH after uninstall; similarly check Linux deb/rpm.
-- macOS `.app`/DMG has no installer script. Users can run `ln -s /Applications/StoneSVN.app/Contents/MacOS/StoneSVN /usr/local/bin/stonesvn`; consider an Install CLI action in Settings.
-- Running `stonesvn <path>` while the app is open starts a second instance. Reusing a window would require a single-instance plugin.
+- Verify `fksvn` from a new Windows terminal after installation and no stale PATH after uninstall; similarly check Linux deb/rpm.
+- macOS `.app`/DMG has no installer script. Users can run `ln -s /Applications/fkSVN.app/Contents/MacOS/fkSVN /usr/local/bin/fksvn`; consider an Install CLI action in Settings.
+- Running `fksvn <path>` while the app is open starts a second instance. Reusing a window would require a single-instance plugin.

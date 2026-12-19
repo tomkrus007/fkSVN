@@ -32,7 +32,7 @@ function prepare(version) {
   const cargo = fs.readFileSync('src-tauri/Cargo.toml', 'utf8')
   changes.set('src-tauri/Cargo.toml', cargo.replace(/(\[package\][\s\S]*?^version\s*=\s*")[^"]+/m, `$1${version}`))
   const lock = fs.readFileSync('src-tauri/Cargo.lock', 'utf8')
-  changes.set('src-tauri/Cargo.lock', lock.replace(/(\[\[package\]\]\r?\nname = "StoneSVN"\r?\nversion = ")[^"]+/, `$1${version}`))
+  changes.set('src-tauri/Cargo.lock', lock.replace(/(\[\[package\]\]\r?\nname = "fkSVN"\r?\nversion = ")[^"]+/, `$1${version}`))
   for (const [file, content] of changes) fs.writeFileSync(file, content)
   validateRelease(`v${version}`, readVersions())
   console.log(`Prepared v${version}. Review and push the version commit to main; CI will check, build, tag, publish and sync the website.`)

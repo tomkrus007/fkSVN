@@ -1,4 +1,4 @@
-Sharing **StoneSVN**, an open-source desktop application using **Vue 3, TypeScript, Pinia, Vue Router and vue-i18n**, with Tauri 2 and a Rust backend. It is developed from [OrcaSVN](https://github.com/wustites/OrcaSVN) and uses the MIT license.
+Sharing **fkSVN**, an open-source desktop application using **Vue 3, TypeScript, Pinia, Vue Router and vue-i18n**, with Tauri 2 and a Rust backend. It is developed from [OrcaSVN](https://github.com/wustites/OrcaSVN) and uses the MIT license.
 
 The application is an SVN client for developers maintaining Subversion working copies. The main interaction is reviewing changed files and text diffs, choosing a commit scope, and keeping unfinished work in local shelves.
 
@@ -9,11 +9,11 @@ For Vue developers, the source provides a concrete desktop example of:
 - Combining a file list, diff navigation and commit selection without losing the draft when returning from a diff.
 - Offering five interface languages and light/dark themes.
 
-You can inspect the [Pinia workspace store](https://github.com/firzen/StoneSVN/blob/v1.1.2/src/stores/workspace.ts), [views](https://github.com/firzen/StoneSVN/tree/v1.1.2/src/views) and [SVN bindings](https://github.com/firzen/StoneSVN/blob/v1.1.2/src/api/svn.ts).
+You can inspect the [Pinia workspace store](https://github.com/tomkrus007/fkSVN/blob/v1.1.2/src/stores/workspace.ts), [views](https://github.com/tomkrus007/fkSVN/tree/v1.1.2/src/views) and [SVN bindings](https://github.com/tomkrus007/fkSVN/blob/v1.1.2/src/api/svn.ts).
 
-- English website and screenshots: https://stonesvn.github.io/en/
-- Repository: https://github.com/firzen/StoneSVN
-- Installers: https://github.com/firzen/StoneSVN/releases/latest
+- English website and screenshots: https://github.com/tomkrus007/fkSVN/en/
+- Repository: https://github.com/tomkrus007/fkSVN
+- Installers: https://github.com/tomkrus007/fkSVN/releases/latest
 
 Version v1.1.2 has Windows, Linux and macOS installers. The app requires a locally installed SVN CLI; macOS packages are ad-hoc signed and not notarized. General Merge, Switch and line-by-line Blame interfaces are not available.
 

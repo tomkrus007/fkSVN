@@ -9,24 +9,24 @@
 1. 完成代码和用户文档，在 `docs/releases/vX.Y.Z.md` 编写 GitHub Release 的完整说明。
 2. 在 `docs/releases/vX.Y.Z.website.json` 编写官网摘要，结构参照 `v1.1.2.website.json`。必须包含 `en`、`zh-CN`、`zh-TW`、`ja`、`ko`，每种语言提供 `title` 和非空 `items` 数组。流水线同步已审核文案，不依赖机器翻译服务。
 3. 运行 `npm run release:prepare -- X.Y.Z`，统一 npm、Tauri、Cargo 和锁文件的六处版本值。此命令要求版本递增，且更新说明已齐全；空白 Markdown 会在修改任何版本值前被拒绝。随后运行 `npm run release:check`，只读校验六处版本、完整说明和五种语言摘要。
-4. 审阅、提交并推送到 `main`。版本文件或更新说明变更会触发 **Stable Release**。若推送使用的令牌不触发 Actions，在 Actions 页面手动运行，或运行：
+4. 审阅、提交并推送到 `main`。版本文件或更新说明变更会触发 **fkSVN Stable Release**。若推送使用的令牌不触发 Actions，在 Actions 页面手动运行，或运行：
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main
 ```
 
 不需要创建标签、上传安装包或手动更新官网。
 
 ### 临时使用本机 Apple Silicon runner
 
-GitHub 托管的 Apple Silicon runner 持续不可用时，可为可信的 macOS ARM64 本机注册带有专用 `stonesvn-release-temp` 标签和 `--ephemeral` 参数的临时 runner，不安装常驻服务。启动前准备好 SVN 和 svnadmin；本机模式直接使用现有工具，不升级 Homebrew。对当前 `main` 手动运行并传入 `-f local_macos_arm=true`。仅 Apple Silicon 任务更换 runner，四个平台的检查、打包、签名、产物验证和发布门禁全部保留。工作流有改动时，必须在新提交上重新运行。单次任务完成后确认 runner 已注销、进程已退出，并清除其凭据和临时检出目录。不要让此 runner 执行不可信的拉取请求代码。
+GitHub 托管的 Apple Silicon runner 持续不可用时，可为可信的 macOS ARM64 本机注册带有专用 `fksvn-release-temp` 标签和 `--ephemeral` 参数的临时 runner，不安装常驻服务。启动前准备好 SVN 和 svnadmin；本机模式直接使用现有工具，不升级 Homebrew。对当前 `main` 手动运行并传入 `-f local_macos_arm=true`。仅 Apple Silicon 任务更换 runner，四个平台的检查、打包、签名、产物验证和发布门禁全部保留。工作流有改动时，必须在新提交上重新运行。单次任务完成后确认 runner 已注销、进程已退出，并清除其凭据和临时检出目录。不要让此 runner 执行不可信的拉取请求代码。
 
 本地工具仅用于测试，不复制本机 Homebrew 依赖进行打包。打包复用 v1.6.0 正式资源中的固定 ARM SVN 运行时并校验 SHA256、许可、ARM64 架构、相对依赖和签名；运行时及新应用的最低系统要求不得高于 macOS 15.0，避免较新本机系统提高已发布运行时的兼容基线。
 
-下载使用系统 curl、有界重试及现有代理环境。临时运行器可通过 `STONESVN_PINNED_SVN_ARCHIVE` 指定同一正式资源的离线缓存。构建先复制快照，再校验固定 SHA256 并提取；缓存无效时失败，不安装运行时。
+下载使用系统 curl、有界重试及现有代理环境。临时运行器可通过 `FKSVN_PINNED_SVN_ARCHIVE` 指定同一正式资源的离线缓存。构建先复制快照，再校验固定 SHA256 并提取；缓存无效时失败，不安装运行时。
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f local_macos_arm=true
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main -f local_macos_arm=true
 ```
 
 ## Codex 下次发版与完成验收
@@ -38,13 +38,13 @@ gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f local_macos
 ```bash
 npm run release:check
 candidate=$(git rev-parse HEAD)
-gh run list --repo firzen/StoneSVN --workflow tauri-build.yml --commit "$candidate" --json databaseId,displayTitle,status,conclusion,url
+gh run list --repo tomkrus007/fkSVN --workflow tauri-build.yml --commit "$candidate" --json databaseId,displayTitle,status,conclusion,url
 ```
 
 若目标未发布版本已经准备好，直接运行 `release:check`，不要对当前版本重复运行 `release:prepare`。先查看相同提交是否已有发版任务，避免重复启动。新任务标题用 `Release stable` 和 `Validate stable` 区分正式入口与演练。推送后没有对应正式任务时，显式 dispatch；选定任务后等待完成：
 
 ```bash
-gh run watch RUN_ID --repo firzen/StoneSVN --exit-status
+gh run watch RUN_ID --repo tomkrus007/fkSVN --exit-status
 ```
 
 一次发版请求必须满足以下条件才能汇报完成：
@@ -57,10 +57,10 @@ gh run watch RUN_ID --repo firzen/StoneSVN --exit-status
 只读验收命令：
 
 ```bash
-gh api repos/firzen/StoneSVN/releases/latest --jq '{tag: .tag_name, draft, prerelease, assetCount: (.assets | length), url: .html_url}'
-gh api repos/firzen/StoneSVN/commits/vX.Y.Z --jq .sha
-gh api -H 'Accept: application/vnd.github.raw+json' repos/stonesvn/stonesvn.github.io/contents/source/release.json --jq '{tag, sourceSha}'
-gh run list --repo stonesvn/stonesvn.github.io --workflow sync-release.yml --json databaseId,status,conclusion,url
+gh api repos/tomkrus007/fkSVN/releases/latest --jq '{tag: .tag_name, draft, prerelease, assetCount: (.assets | length), url: .html_url}'
+gh api repos/tomkrus007/fkSVN/commits/vX.Y.Z --jq .sha
+gh api -H 'Accept: application/vnd.github.raw+json' repos/tomkrus007/fkSVN/contents/source/release.json --jq '{tag, sourceSha}'
+gh run list --repo tomkrus007/fkSVN --workflow sync-release.yml --json databaseId,status,conclusion,url
 ```
 
 原生构建运行期间持续告知进度；最终说明版本／Release 链接、各目标检查、官网结果及仍存在的失败。保留其他任务的草稿文件；官网只在独立仓库提交，应用目录下被忽略的 `website/` 是预览镜像。
@@ -79,7 +79,7 @@ gh run list --repo stonesvn/stonesvn.github.io --workflow sync-release.yml --jso
 官网失败不撤回已公开版本；下次定时检查会自动重试，包括摘要已提交但 Pages 部署失败的情况。需要立即重试时，在官网仓库 Actions 单独运行 **Sync Release and Deploy**（使用 Latest），或执行：
 
 ```bash
-gh workflow run sync-release.yml --repo stonesvn/stonesvn.github.io --ref main
+gh workflow run sync-release.yml --repo tomkrus007/fkSVN --ref main
 ```
 
 官网只允许同步当前 Latest 正式版本，避免旧任务回写旧版本。官网推送采用普通快进，若页面维护提交同时发生，任务失败而不会覆盖维护内容，重新运行即可。
@@ -94,10 +94,10 @@ gh workflow run sync-release.yml --repo stonesvn/stonesvn.github.io --ref main
 
 ## 检查流程自身
 
-在 **Stable Release** 手动勾选 `validate_only`，或执行：
+在 **fkSVN Stable Release** 手动勾选 `validate_only`，或执行：
 
 ```bash
-gh workflow run tauri-build.yml --repo firzen/StoneSVN --ref main -f validate_only=true
+gh workflow run tauri-build.yml --repo tomkrus007/fkSVN --ref main -f validate_only=true
 ```
 
 这会完整执行四个平台的检查和打包，保留 7 天构建产物，不创建标签、不发版、不修改官网。适合检查流水线改动。
@@ -114,6 +114,6 @@ Intel Mac 正式版构建固定使用提供 Subversion 1.14.5_4 Intel 预编译�
 
 对同一提交连续运行两次 `validate_only=true`，可以在不发版的情况下比较冷、热缓存性能。检查各步骤耗时和 Rust 的 `Finished` 日志；最慢的桌面作业决定发布耗时。官网同步是独立的构建与部署，应单独计时。
 
-StoneSVN 的正式仓库为 `firzen/StoneSVN`，安装包通过 GitHub Releases 分发。应用标识仍为 `com.orcasvn.desktop`，保留原有本地数据兼容；不复用历史 WinGet 分发标识。
+fkSVN 的正式仓库为 `tomkrus007/fkSVN`，安装包通过 GitHub Releases 分发。应用标识仍为 `com.orcasvn.desktop`，保留原有本地数据兼容；不复用历史 WinGet 分发标识。
 
 macOS 打包将系统 SQLite 引用替换为私有 Homebrew SQLite 库，复用固定 ARM 运行时也执行此步骤。SQLite 必须匹配 SVN 架构，替换后仍验证 ARM 最低系统版本。

@@ -3,6 +3,224 @@ use quick_xml::events::Event;
 use quick_xml::Reader;
 
 use super::executor::SvnError;
+use super::operations::{url_for_path, RepositoryEntry};
+
+#[derive(Clone, Copy)]
+enum ListField {
+    Name,
+    Size,
+    Author,
+    Date,
+}
+
+pub fn parse_list_xml(xml: &str, base_url: &str) -> Result<Vec<RepositoryEntry>, SvnError> {
+    let mut entries = Vec::new();
+    let mut reader = Reader::from_str(xml);
+    let mut buf = Vec::new();
+
+    let mut root_seen = false;
+    let mut root_open = false;
+    let mut in_list = false;
+    let mut in_entry = false;
+
+    let mut kind = String::new();
+    let mut name = String::new();
+    let mut size_text = String::new();
+    let mut author_text = String::new();
+    let mut date_text = String::new();
+    let mut size: Option<u64> = None;
+    let mut revision: Option<u64> = None;
+    let mut author: Option<String> = None;
+    let mut date: Option<String> = None;
+    let mut active: Option<ListField> = None;
+
+    loop {
+        match reader.read_event_into(&mut buf) {
+            Ok(Event::Start(ref e)) => {
+                let tag = e.name();
+                if !root_seen {
+                    if tag.as_ref() != b"lists" {
+                        return Err(SvnError::ParseError(
+                            "Invalid svn list XML: missing lists root".into(),
+                        ));
+                    }
+                    root_seen = true;
+                    root_open = true;
+                } else {
+                    match tag.as_ref() {
+                        b"list" if root_open => in_list = true,
+                        b"entry" if in_list => {
+                            in_entry = true;
+                            kind.clear();
+                            name.clear();
+                            size_text.clear();
+                            author_text.clear();
+                            date_text.clear();
+                            size = None;
+                            revision = None;
+                            author = None;
+                            date = None;
+                            active = None;
+                            for attr in e.attributes() {
+                                let attr = attr.map_err(|e| SvnError::ParseError(e.to_string()))?;
+                                if attr.key.as_ref() == b"kind" {
+                                    kind = attr
+                                        .unescape_value()
+                                        .map_err(|e| SvnError::ParseError(e.to_string()))?
+                                        .into_owned();
+                                }
+                            }
+                        }
+                        b"commit" if in_entry => {
+                            for attr in e.attributes() {
+                                let attr = attr.map_err(|e| SvnError::ParseError(e.to_string()))?;
+                                if attr.key.as_ref() == b"revision" {
+                                    let value = attr
+                                        .unescape_value()
+                                        .map_err(|e| SvnError::ParseError(e.to_string()))?;
+                                    let trimmed = value.trim();
+                                    if !trimmed.is_empty() {
+                                        revision =
+                                            Some(trimmed.parse::<u64>().map_err(|e| {
+                                                SvnError::ParseError(e.to_string())
+                                            })?);
+                                    }
+                                }
+                            }
+                        }
+                        b"name" if in_entry => {
+                            name.clear();
+                            active = Some(ListField::Name);
+                        }
+                        b"size" if in_entry => {
+                            size_text.clear();
+                            active = Some(ListField::Size);
+                        }
+                        b"author" if in_entry => {
+                            author_text.clear();
+                            active = Some(ListField::Author);
+                        }
+                        b"date" if in_entry => {
+                            date_text.clear();
+                            active = Some(ListField::Date);
+                        }
+                        _ => {}
+                    }
+                }
+            }
+            Ok(Event::Empty(ref e)) => {
+                let tag = e.name();
+                if !root_seen {
+                    if tag.as_ref() != b"lists" {
+                        return Err(SvnError::ParseError(
+                            "Invalid svn list XML: missing lists root".into(),
+                        ));
+                    }
+                    root_seen = true;
+                } else if tag.as_ref() == b"commit" && in_entry {
+                    for attr in e.attributes() {
+                        let attr = attr.map_err(|e| SvnError::ParseError(e.to_string()))?;
+                        if attr.key.as_ref() == b"revision" {
+                            let value = attr
+                                .unescape_value()
+                                .map_err(|e| SvnError::ParseError(e.to_string()))?;
+                            let trimmed = value.trim();
+                            if !trimmed.is_empty() {
+                                revision = Some(
+                                    trimmed
+                                        .parse::<u64>()
+                                        .map_err(|e| SvnError::ParseError(e.to_string()))?,
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+            Ok(Event::Text(ref e)) => {
+                if let Some(field) = active {
+                    let text = e
+                        .unescape()
+                        .map_err(|e| SvnError::ParseError(e.to_string()))?;
+                    match field {
+                        ListField::Name => name.push_str(&text),
+                        ListField::Size => size_text.push_str(&text),
+                        ListField::Author => author_text.push_str(&text),
+                        ListField::Date => date_text.push_str(&text),
+                    }
+                }
+            }
+            Ok(Event::End(ref e)) => match e.name().as_ref() {
+                b"lists" => {
+                    root_open = false;
+                }
+                b"list" => in_list = false,
+                b"name" => active = None,
+                b"size" => {
+                    let trimmed = size_text.trim();
+                    size = if trimmed.is_empty() {
+                        None
+                    } else {
+                        Some(
+                            trimmed
+                                .parse::<u64>()
+                                .map_err(|e| SvnError::ParseError(e.to_string()))?,
+                        )
+                    };
+                    active = None;
+                }
+                b"author" => {
+                    author = if author_text.is_empty() {
+                        None
+                    } else {
+                        Some(author_text.clone())
+                    };
+                    active = None;
+                }
+                b"date" => {
+                    date = if date_text.is_empty() {
+                        None
+                    } else {
+                        Some(date_text.clone())
+                    };
+                    active = None;
+                }
+                b"entry" if in_entry => {
+                    entries.push(RepositoryEntry {
+                        url: url_for_path(base_url, &name)?,
+                        name: name.clone(),
+                        is_directory: kind == "dir",
+                        size,
+                        revision,
+                        author: author.take(),
+                        date: date.take(),
+                    });
+                    in_entry = false;
+                    active = None;
+                    kind.clear();
+                    name.clear();
+                    size_text.clear();
+                    author_text.clear();
+                    date_text.clear();
+                    size = None;
+                    revision = None;
+                }
+                _ => {}
+            },
+            Ok(Event::Eof) => break,
+            Err(e) => return Err(SvnError::ParseError(e.to_string())),
+            _ => {}
+        }
+        buf.clear();
+    }
+
+    if !root_seen || root_open {
+        return Err(SvnError::ParseError(
+            "Invalid svn list XML: missing or unclosed lists root".into(),
+        ));
+    }
+
+    Ok(entries)
+}
 
 pub fn parse_status_xml(xml: &str) -> Result<Vec<SvnStatus>, SvnError> {
     let mut statuses = Vec::new();
@@ -527,6 +745,117 @@ mod tests {
         assert_eq!(result.revision, 42);
         assert_eq!(result.node_kind, "dir");
         assert_eq!(result.schedule, "normal");
+    }
+
+    #[test]
+    fn test_parse_list_xml_directory_and_file() {
+        let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<lists>
+<list path="https://svn.example.com/repo/trunk">
+<entry kind="dir">
+<name>src</name>
+<commit revision="12"><author>alice</author><date>2026-01-02T03:04:05.000000Z</date></commit>
+</entry>
+<entry kind="file">
+<name>README.md</name>
+<size>123</size>
+<commit revision="11"><author>bob</author><date>2026-01-01T00:00:00.000000Z</date></commit>
+</entry>
+</list>
+</lists>"#;
+
+        let result = parse_list_xml(xml, "https://svn.example.com/repo/trunk").unwrap();
+        assert_eq!(result.len(), 2);
+
+        let dir = &result[0];
+        assert_eq!(dir.name, "src");
+        assert_eq!(dir.url, "https://svn.example.com/repo/trunk/src");
+        assert!(dir.is_directory);
+        assert_eq!(dir.size, None);
+        assert_eq!(dir.revision, Some(12));
+        assert_eq!(dir.author.as_deref(), Some("alice"));
+        assert_eq!(dir.date.as_deref(), Some("2026-01-02T03:04:05.000000Z"));
+
+        let file = &result[1];
+        assert_eq!(file.name, "README.md");
+        assert_eq!(file.url, "https://svn.example.com/repo/trunk/README.md");
+        assert!(!file.is_directory);
+        assert_eq!(file.size, Some(123));
+        assert_eq!(file.revision, Some(11));
+        assert_eq!(file.author.as_deref(), Some("bob"));
+        assert_eq!(file.date.as_deref(), Some("2026-01-01T00:00:00.000000Z"));
+    }
+
+    #[test]
+    fn test_parse_list_xml_missing_metadata_is_none() {
+        let xml = r#"<lists><list path=".">
+<entry kind="dir"><name>empty</name></entry>
+<entry kind="file"><name>plain.txt</name><size>0</size><commit revision="3"></commit></entry>
+</list></lists>"#;
+
+        let result = parse_list_xml(xml, "file:///repo").unwrap();
+        assert_eq!(result.len(), 2);
+        assert_eq!(result[0].revision, None);
+        assert_eq!(result[0].author, None);
+        assert_eq!(result[0].date, None);
+        assert_eq!(result[0].size, None);
+        assert_eq!(result[1].revision, Some(3));
+        assert_eq!(result[1].author, None);
+        assert_eq!(result[1].date, None);
+        assert_eq!(result[1].size, Some(0));
+    }
+
+    #[test]
+    fn test_parse_list_xml_unescapes_entities() {
+        let xml = r#"<lists><list path=".">
+<entry kind="file">
+<name>a&amp;b&lt;c&gt;.txt</name>
+<size>7</size>
+<commit revision="2"><author>A &amp; B</author><date>2026-01-01T00:00:00Z</date></commit>
+</entry>
+</list></lists>"#;
+
+        let result = parse_list_xml(xml, "https://example.test/repo").unwrap();
+        assert_eq!(result[0].name, "a&b<c>.txt");
+        assert_eq!(result[0].url, "https://example.test/repo/a&b%3Cc%3E.txt");
+        assert_eq!(result[0].author.as_deref(), Some("A & B"));
+    }
+
+    #[test]
+    fn test_parse_list_xml_encodes_spaces_and_chinese_names() {
+        let xml = r#"<lists><list path=".">
+<entry kind="dir"><name>中文 目录</name><commit revision="1"/></entry>
+</list></lists>"#;
+
+        let result = parse_list_xml(xml, "https://example.test/repo/trunk/").unwrap();
+        assert_eq!(result.len(), 1);
+        assert_eq!(result[0].name, "中文 目录");
+        assert_eq!(
+            result[0].url,
+            "https://example.test/repo/trunk/%E4%B8%AD%E6%96%87%20%E7%9B%AE%E5%BD%95"
+        );
+        assert_eq!(result[0].revision, Some(1));
+    }
+
+    #[test]
+    fn test_parse_list_xml_empty_and_invalid() {
+        assert!(parse_list_xml(
+            r#"<?xml version="1.0"?><lists></lists>"#,
+            "https://example.test/repo"
+        )
+        .unwrap()
+        .is_empty());
+        assert!(parse_list_xml(r#"<lists/>"#, "https://example.test/repo")
+            .unwrap()
+            .is_empty());
+        assert!(matches!(
+            parse_list_xml("<lists><list><entry>", "https://example.test/repo"),
+            Err(SvnError::ParseError(_))
+        ));
+        assert!(matches!(
+            parse_list_xml("not xml", "https://example.test/repo"),
+            Err(SvnError::ParseError(_))
+        ));
     }
 
     #[test]

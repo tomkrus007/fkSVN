@@ -1,6 +1,6 @@
 #!/bin/sh
-# Expose the lowercase `stonesvn` command next to the bundled /usr/bin/StoneSVN binary.
-if [ -x /usr/bin/StoneSVN ] && [ ! -e /usr/bin/stonesvn ]; then
-  ln -s /usr/bin/StoneSVN /usr/bin/stonesvn
+# Expose the lowercase `fksvn` command next to the bundled /usr/bin/fkSVN binary.
+if [ -x /usr/bin/fkSVN ] && [ ! -e /usr/bin/fksvn ]; then
+  ln -s /usr/bin/fkSVN /usr/bin/fksvn
 fi
 exit 0

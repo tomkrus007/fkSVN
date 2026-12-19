@@ -39,6 +39,12 @@ const router = createRouter({
           meta: { title: 'menu.log' },
         },
         {
+          path: 'repository',
+          name: 'repository',
+          component: () => import('@/views/RepositoryView.vue'),
+          meta: { title: 'menu.repository' },
+        },
+        {
           path: 'properties',
           name: 'properties',
           component: () => import('@/views/PropertiesView.vue'),

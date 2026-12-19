@@ -1,4 +1,4 @@
-StoneSVN is an MIT-licensed SVN desktop client for Windows, macOS and Linux, developed from OrcaSVN with Vue 3, Pinia, Tauri 2 and Rust.
+fkSVN is an MIT-licensed SVN desktop client for Windows, macOS and Linux, developed from OrcaSVN with Vue 3, Pinia, Tauri 2 and Rust.
 
 One concrete Pinia use case is keeping multiple working copies in the same desktop workspace:
 
@@ -9,9 +9,9 @@ One concrete Pinia use case is keeping multiple working copies in the same deskt
 
 These are application-specific stores, not a new Pinia persistence plugin. The Rust backend runs the SVN CLI; the Vue UI calls it through Tauri commands.
 
-[Workspace store source](https://github.com/firzen/StoneSVN/blob/v1.1.2/src/stores/workspace.ts) · [Stash store source](https://github.com/firzen/StoneSVN/blob/v1.1.2/src/stores/stash.ts)
+[Workspace store source](https://github.com/tomkrus007/fkSVN/blob/v1.1.2/src/stores/workspace.ts) · [Stash store source](https://github.com/tomkrus007/fkSVN/blob/v1.1.2/src/stores/stash.ts)
 
-[Project and installers](https://github.com/firzen/StoneSVN) · [English introduction](https://stonesvn.github.io/en/) · [Practical stashing guide](https://stonesvn.github.io/en/guides/svn-stash-selected-hunks/)
+[Project and installers](https://github.com/tomkrus007/fkSVN) · [English introduction](https://github.com/tomkrus007/fkSVN/en/) · [Practical stashing guide](https://github.com/tomkrus007/fkSVN/en/guides/svn-stash-selected-hunks/)
 
 SVN must be installed separately. General Merge, Switch and line-by-line Blame interfaces are not available. macOS builds are ad-hoc signed and not notarized.
 

@@ -11,7 +11,7 @@ if (!clientPath || !adminPath) {
 }
 
 const windows = process.platform === 'win32'
-const root = mkdtempSync(path.join(os.tmpdir(), 'stonesvn-bundled-'))
+const root = mkdtempSync(path.join(os.tmpdir(), 'fksvn-bundled-'))
 const work = path.join(root, 'working copy')
 const secondWork = path.join(root, 'second working copy')
 const repo = path.join(root, 'repository')

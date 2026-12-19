@@ -169,7 +169,7 @@ mod tests {
     #[test]
     fn revision_export_preserves_changed_paths_and_historical_contents() {
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-revision-export-{}-{}",
+            "fksvn-revision-export-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

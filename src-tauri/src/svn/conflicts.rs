@@ -544,7 +544,7 @@ mod tests {
             }
         }
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-conflicts-{}-{}",
+            "fksvn-conflicts-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

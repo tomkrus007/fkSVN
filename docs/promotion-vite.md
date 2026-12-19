@@ -1,4 +1,4 @@
-Sharing StoneSVN, an MIT-licensed SVN desktop client built with Vue 3, Vite, Tauri 2 and Rust. It runs on Windows, macOS and Linux and is developed from OrcaSVN.
+Sharing fkSVN, an MIT-licensed SVN desktop client built with Vue 3, Vite, Tauri 2 and Rust. It runs on Windows, macOS and Linux and is developed from OrcaSVN.
 
 For Vite users building desktop frontends, the concrete integration is small:
 
@@ -9,6 +9,6 @@ For Vite users building desktop frontends, the concrete integration is small:
 
 The Vue UI reviews multiple working copies, text diffs and commit selection; native SVN operations run through Tauri commands in Rust using a separately installed SVN CLI. The browser frontend does not execute SVN itself. General Merge, Switch and line-level Blame views are not currently available.
 
-[Build configuration](https://github.com/firzen/StoneSVN/blob/main/vite.config.mts) · [Tauri integration](https://github.com/firzen/StoneSVN/blob/main/src-tauri/tauri.conf.json) · [Source and setup](https://github.com/firzen/StoneSVN) · [Overview and installers](https://stonesvn.github.io/en/)
+[Build configuration](https://github.com/tomkrus007/fkSVN/blob/main/vite.config.mts) · [Tauri integration](https://github.com/tomkrus007/fkSVN/blob/main/src-tauri/tauri.conf.json) · [Source and setup](https://github.com/tomkrus007/fkSVN) · [Overview and installers](https://github.com/tomkrus007/fkSVN/en/)
 
 Feedback from developers using Vite inside a desktop webview would be useful, especially on keeping the frontend/native development boundary clear. Self-submission; this introduction was prepared with AI assistance.

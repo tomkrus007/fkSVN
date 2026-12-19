@@ -1,22 +1,22 @@
-# StoneSVN
+# fkSVN
 
-[Official website](https://stonesvn.github.io)
+[Official website](https://github.com/tomkrus007/fkSVN)
 
 English | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-StoneSVN is an open-source SVN desktop client for Windows, macOS, and Linux, released under the MIT license. It organizes daily work around reviewing changes, inspecting diffs, and choosing what to commit, with multiple working copies, directory-based commit selection, and local stashes of selected text hunks in one workspace.
+fkSVN is an open-source SVN desktop client for Windows, macOS, and Linux, released under the MIT license. It organizes daily work around reviewing changes, inspecting diffs, and choosing what to commit, with multiple working copies, directory-based commit selection, and local stashes of selected text hunks in one workspace.
 
-StoneSVN is a fork of [OrcaSVN](https://github.com/wustites/OrcaSVN), with continued development and enhancements. Thanks to OrcaSVN’s original author and contributors for providing the foundation. The original MIT license and copyright notice are preserved in [LICENSE](LICENSE).
+fkSVN is a fork of [OrcaSVN](https://github.com/wustites/OrcaSVN), with continued development and enhancements. Thanks to OrcaSVN’s original author and contributors for providing the foundation. The original MIT license and copyright notice are preserved in [LICENSE](LICENSE).
 
 Built with Tauri, Rust, and Vue 3, it uses the local SVN CLI and preserves SVN's centralized version-control model.
 
-[Download installers](https://github.com/firzen/StoneSVN/releases) · [Quick start](QUICKSTART.md) · [User guide](docs/user-guide.md) · [Compare with Cornerstone](#comparison-with-cornerstone)
+[Download installers](https://github.com/tomkrus007/fkSVN/releases) · [Quick start](QUICKSTART.md) · [User guide](docs/user-guide.md) · [Compare with Cornerstone](#comparison-with-cornerstone)
 
-![StoneSVN application interface](docs/images/screenshots/en-workspace-light.png)
+![fkSVN application interface](docs/images/screenshots/en-workspace-light.png)
 
 Development UI from the current source, captured on 2026-10-18 with fictional projects, paths, and diffs. No real repository or personal data is shown. [Dark theme](docs/images/screenshots/en-workspace-dark.png).
 
-Current stable version: **1.10.1**. See the [release notes](docs/releases/v1.10.1.md), [release workflow](docs/releasing.md), and [performance comparison with v0.6.2](docs/workspace-startup-benchmark.md).
+Current stable version: **1.0.0**. See the [release notes](docs/releases/v1.0.0.md), [release workflow](docs/releasing.md), and [performance comparison with v0.6.2](docs/workspace-startup-benchmark.md).
 
 Git workspaces support selected-file commit-and-upload, fetch/merge updates, conflict recovery and an on-demand Git runtime. See [Git workspaces and current limits](docs/git-support.md).
 
@@ -36,9 +36,9 @@ Cached workspaces display the previous list first, then validate the current sta
 
 ## Comparison with Cornerstone
 
-StoneSVN focuses on working-copy review, selective commits, and saving unfinished changes across operating systems. Branch merging and line-by-line author annotations require other SVN tools.
+fkSVN focuses on working-copy review, selective commits, and saving unfinished changes across operating systems. Branch merging and line-by-line author annotations require other SVN tools.
 
-| Capability | StoneSVN today | Cornerstone 4 official description |
+| Capability | fkSVN today | Cornerstone 4 official description |
 | --- | --- | --- |
 | Platforms | Windows, macOS, Linux | macOS |
 | Working copies and commits | Project sidebar, status groups, file/directory selection | Working-copy browser, commit diff review |
@@ -47,25 +47,25 @@ StoneSVN focuses on working-copy review, selective commits, and saving unfinishe
 | Save unfinished changes | Local stashes by file or text hunk | Shelving, Checkpointing |
 | Branch merging | No general-purpose Merge UI yet | Multiple merge strategies and change previews |
 
-Sources: [Cornerstone features](https://cornerstone.assembla.com/) and its [Shelving / Checkpointing guide](https://cornerstone.assembla.com/cornerstone/helpbook/pages/working/shelving.html), checked on 2026-10-17. This compares official documentation with the current StoneSVN source; it is not a performance benchmark between the two clients.
+Sources: [Cornerstone features](https://cornerstone.assembla.com/) and its [Shelving / Checkpointing guide](https://cornerstone.assembla.com/cornerstone/helpbook/pages/working/shelving.html), checked on 2026-10-17. This compares official documentation with the current fkSVN source; it is not a performance benchmark between the two clients.
 
-StoneSVN's history view does not provide line-by-line Blame, and image previews do not compare image revisions. Local stashes store patches and unversioned file content in the application; they do not interoperate with native SVN shelves or provide Cornerstone-style versioned checkpoints.
+fkSVN's history view does not provide line-by-line Blame, and image previews do not compare image revisions. Local stashes store patches and unversioned file content in the application; they do not interoperate with native SVN shelves or provide Cornerstone-style versioned checkpoints.
 
 Switch and general-purpose Merge still require another SVN client or the command line. Conflicts have a read-only workspace preview and a side-by-side editor for reviewing text blocks and property values. File edit/delete tree conflicts offer keep/delete choices; other tree conflicts and unreadable content require manual handling. Properties supports rename/move with history, recursive revert with an affected-file preview, restoring clean files or directories to a revision, and adding or cancelling plain additions while retaining local files. Rename, move, property edits and restored content need a separate commit. Repository relocation supports address changes within the same repository.
 
 ## Installation
 
-Download installers for Windows, macOS, and Linux from [GitHub Releases](https://github.com/firzen/StoneSVN/releases).
+Download installers for Windows, macOS, and Linux from [GitHub Releases](https://github.com/tomkrus007/fkSVN/releases).
 
 For macOS, choose the `x64` DMG for an Intel Mac or `aarch64` for an Apple Silicon Mac. Check About This Mac if unsure.
 
-macOS builds use free ad-hoc signing and are not notarized by Apple. Drag StoneSVN into Applications. If the first launch is blocked, go to System Settings → Privacy & Security → Open Anyway, then confirm Open. Managed Macs may require IT approval. See the [macOS build and distribution guide](docs/macos-distribution.md).
+macOS builds use free ad-hoc signing and are not notarized by Apple. Drag fkSVN into Applications. If the first launch is blocked, go to System Settings → Privacy & Security → Open Anyway, then confirm Open. Managed Macs may require IT approval. See the [macOS build and distribution guide](docs/macos-distribution.md).
 
-Official installers include SVN. StoneSVN uses a custom executable when configured. With the setting blank, it tries the bundled SVN first and falls back to system SVN. Settings shows the active source, path, and version.
+Official installers include SVN. fkSVN uses a custom executable when configured. With the setting blank, it tries the bundled SVN first and falls back to system SVN. Settings shows the active source, path, and version.
 
 ## Quick Start
 
-1. Open StoneSVN and use Add Local Copy at the bottom of the project sidebar, or Add Remote Copy to check out a repository.
+1. Open fkSVN and use Add Local Copy at the bottom of the project sidebar, or Add Remote Copy to check out a repository.
 2. Filter files in the workspace by changed, unversioned, conflicted, or missing status.
 3. Select a file to inspect its diff, then review and commit your changes from the Commit page.
 4. Run Update before committing and resolve any conflicts first.

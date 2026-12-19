@@ -1,0 +1,42 @@
+{
+  "en": {
+    "title": "fkSVN 1.0.0 released",
+    "items": [
+      "Browse remote SVN repositories, export directories, and check out working copies.",
+      "Inline credentials for HTTP(S) and svn:// repositories, with a selectable saved connections list.",
+      "Manage SVN accounts inline in Settings; official installers include the SVN runtime."
+    ]
+  },
+  "zh-CN": {
+    "title": "fkSVN 1.0.0 发布",
+    "items": [
+      "浏览远程 SVN 仓库、导出目录和检出工作副本。",
+      "支持 HTTP(S) 和 svn:// 仓库的内联凭据，以及可选择的已保存连接列表。",
+      "在设置中内联管理 SVN 账号；官方安装包内置 SVN 运行时。"
+    ]
+  },
+  "zh-TW": {
+    "title": "fkSVN 1.0.0 發布",
+    "items": [
+      "瀏覽遠端 SVN 倉庫、匯出目錄與簽出工作副本。",
+      "支援 HTTP(S) 與 svn:// 倉庫的內嵌認證，以及可選取的已儲存連線清單。",
+      "在設定中內嵌管理 SVN 帳號；官方安裝程式內建 SVN 執行環境。"
+    ]
+  },
+  "ja": {
+    "title": "fkSVN 1.0.0 リリース",
+    "items": [
+      "リモート SVN リポジトリの閲覧、ディレクトリのエクスポート、作業コピーのチェックアウトに対応。",
+      "HTTP(S) と svn:// リポジトリのインライン認証、選択可能な保存済み接続リストに対応。",
+      "設定で SVN アカウントをインライン管理。公式インストーラーに SVN ランタイムを同梱。"
+    ]
+  },
+  "ko": {
+    "title": "fkSVN 1.0.0 출시",
+    "items": [
+      "원격 SVN 저장소 탐색, 디렉터리 내보내기, 작업 사본 체크아웃을 지원합니다.",
+      "HTTP(S) 및 svn:// 저장소의 인라인 인증과 선택 가능한 저장된 연결 목록을 지원합니다.",
+      "설정에서 SVN 계정을 인라인으로 관리하며 공식 설치 프로그램에 SVN 런타임이 포함됩니다."
+    ]
+  }
+}

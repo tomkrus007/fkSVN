@@ -46,7 +46,7 @@ pub struct FinderAction {
 
 fn snapshot_path(app: &AppHandle) -> Option<PathBuf> {
     let resources = app.path().resource_dir().ok()?;
-    if !resources.join("../PlugIns/StoneSVNFinder.appex").is_dir() {
+    if !resources.join("../PlugIns/fkSVNFinder.appex").is_dir() {
         return None;
     }
     Some(
@@ -246,10 +246,10 @@ impl Badges {
 
 fn action_from_url(url: &Url, registered: impl FnOnce(&Path) -> bool) -> Option<FinderAction> {
     let view = match (url.scheme(), url.host_str(), url.path()) {
-        ("stonesvn-finder", Some("workspace"), "/workspace") => "workspace",
-        ("stonesvn-finder", Some("workspace"), "/update") => "update",
-        ("stonesvn-finder", Some("workspace"), "/commit") => "commit",
-        ("stonesvn-finder", Some("workspace"), "/log") => "log",
+        ("fksvn-finder", Some("workspace"), "/workspace") => "workspace",
+        ("fksvn-finder", Some("workspace"), "/update") => "update",
+        ("fksvn-finder", Some("workspace"), "/commit") => "commit",
+        ("fksvn-finder", Some("workspace"), "/log") => "log",
         _ => return None,
     };
     let mut pairs = url.query_pairs();
@@ -293,7 +293,7 @@ fn action_from_url(url: &Url, registered: impl FnOnce(&Path) -> bool) -> Option<
 }
 
 pub fn receive(app: &AppHandle, urls: Vec<Url>) -> bool {
-    if !urls.iter().any(|url| url.scheme() == "stonesvn-finder") {
+    if !urls.iter().any(|url| url.scheme() == "fksvn-finder") {
         return false;
     }
     let Some(cache) = snapshot_path(app) else {
@@ -333,7 +333,7 @@ mod tests {
     #[test]
     fn large_workspace_snapshot_updates_only_its_own_file() {
         let directory = std::env::temp_dir().join(format!(
-            "stonesvn-finder-test-{}-{}",
+            "fksvn-finder-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(UNIX_EPOCH)
@@ -404,7 +404,7 @@ mod tests {
     #[test]
     fn finder_links_use_known_views_and_registered_paths() {
         let directory = fs::canonicalize(std::env::temp_dir()).unwrap();
-        let mut url = Url::parse("stonesvn-finder://workspace/commit").unwrap();
+        let mut url = Url::parse("fksvn-finder://workspace/commit").unwrap();
         url.query_pairs_mut()
             .append_pair("path", directory.to_str().unwrap());
         let action = action_from_url(&url, |root| root == directory).unwrap();

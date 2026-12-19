@@ -1,8 +1,8 @@
 ### Project Name
-StoneSVN
+fkSVN
 
 ### GitHub Repository URL
-https://github.com/firzen/StoneSVN
+https://github.com/tomkrus007/fkSVN
 
 ### Category
 CLI & Developer Productivity
@@ -21,10 +21,10 @@ MIT
 - [x] This is not spam, crypto scam, or affiliate promotion.
 
 ### Additional context
-Website: https://stonesvn.github.io/en/
-Installers: https://github.com/firzen/StoneSVN/releases/latest
+Website: https://github.com/tomkrus007/fkSVN/en/
+Installers: https://github.com/tomkrus007/fkSVN/releases/latest
 Upstream: https://github.com/wustites/OrcaSVN
 
-This is a desktop GUI, so CLI & Developer Productivity is the closest category rather than a claim that StoneSVN itself is a CLI. SVN must be installed separately. General Merge, Switch and line-by-line Blame interfaces are unavailable; macOS builds are ad-hoc signed and not notarized.
+This is a desktop GUI, so CLI & Developer Productivity is the closest category rather than a claim that fkSVN itself is a CLI. SVN must be installed separately. General Merge, Switch and line-by-line Blame interfaces are unavailable; macOS builds are ad-hoc signed and not notarized.
 
 Self-submission prepared with AI assistance.

@@ -1,4 +1,4 @@
-# StoneSVN quick start
+# fkSVN quick start
 
 English | [简体中文](QUICKSTART.zh-CN.md)
 
@@ -6,7 +6,7 @@ An illustrated guide from opening a project to completing a reviewed commit. See
 
 Applies to version 1.2.0. Updated: 2026-11-18.
 
-This guide is for new StoneSVN users and anyone looking up everyday steps. Follow the environment setup, workspace, update, and commit sections in order to complete your first change. Use the conflict and stash sections when those situations arise.
+This guide is for new fkSVN users and anyone looking up everyday steps. Follow the environment setup, workspace, update, and commit sections in order to complete your first change. Use the conflict and stash sections when those situations arise.
 
 Before changing anything, confirm the project and file status, inspect the diff, and select only the changes needed for the current task. Refresh, Update, Commit, and Revert have different effects.
 
@@ -30,7 +30,7 @@ Screenshots show the 1.1.2 development interface with fictional workspace data. 
 
 ### Check the SVN executable
 
-The official StoneSVN installer includes SVN. In Settings, leave SVN Executable blank to use the bundled client with system fallback. To select a different client, enter its executable path. Settings shows the active SVN version and path. Prepare the repository URL, access permissions, and a local destination before connecting.
+The official fkSVN installer includes SVN. In Settings, leave SVN Executable blank to use the bundled client with system fallback. To select a different client, enter its executable path. Settings shows the active SVN version and path. Prepare the repository URL, access permissions, and a local destination before connecting.
 
 ### Open an existing working copy
 
@@ -218,7 +218,7 @@ Property edits are applied locally and saved to the repository by a later commit
 
 Select Relocate Repository URL from workspace repository information and enter the new full URL corresponding to this working copy. This is for moving the same repository; SVN validates its identity. It neither switches branches nor automatically relocates external working copies.
 
-Switch and general-purpose Merge have no dedicated interface. Complete them in another SVN client or CLI, then refresh StoneSVN.
+Switch and general-purpose Merge have no dedicated interface. Complete them in another SVN client or CLI, then refresh fkSVN.
 
 ## Browse history and configure the interface
 
@@ -277,6 +277,6 @@ When reporting a problem, include application version, operating system, reprodu
 
 ### Related resources
 
-- [Downloads](https://github.com/firzen/StoneSVN/releases)
-- [Issue tracker](https://github.com/firzen/StoneSVN/issues)
+- [Downloads](https://github.com/tomkrus007/fkSVN/releases)
+- [Issue tracker](https://github.com/tomkrus007/fkSVN/issues)
 - [Complete user guide](docs/user-guide.md)

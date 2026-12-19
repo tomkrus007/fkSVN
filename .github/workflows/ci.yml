@@ -1,4 +1,4 @@
-name: CI
+name: fkSVN CI
 
 on:
   workflow_dispatch:
@@ -30,7 +30,7 @@ concurrency:
 
 jobs:
   check:
-    name: Build and test
+    name: fkSVN build and test
     runs-on: ${{ inputs.platform || 'ubuntu-22.04' }}
 
     steps:
@@ -129,7 +129,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $installer = @(Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe)
           if ($installer.Count -ne 1) { throw 'Expected one Windows installer' }
-          $destination = Join-Path $env:RUNNER_TEMP 'StoneSVN'
+          $destination = Join-Path $env:RUNNER_TEMP 'fkSVN'
           $process = Start-Process $installer[0].FullName -ArgumentList "/S /D=$destination" -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Installer exited with $($process.ExitCode)" }
           node scripts/check-bundled-svn.cjs "$destination/svn-runtime/svn.exe" (Get-Command svnadmin.exe).Source
@@ -140,27 +140,27 @@ jobs:
         run: |
           python3 scripts/stage-macos-svn.py "$RUNNER_TEMP/svn-runtime"
           npm run build:with-svn -- "$RUNNER_TEMP/svn-runtime" --config src-tauri/tauri.ci.conf.json --bundles app
-          app=src-tauri/target/release/bundle/macos/StoneSVN.app
+          app=src-tauri/target/release/bundle/macos/fkSVN.app
           codesign --verify --strict --deep "$app"
           node scripts/check-bundled-svn.cjs "$app/Contents/Resources/svn-runtime/svn" "$(command -v svnadmin)"
-          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/StoneSVN.app.zip"
+          ditto -c -k --keepParent "$app" "$RUNNER_TEMP/fkSVN.app.zip"
 
       - name: Build and verify Linux package with SVN
         if: inputs.bundled_svn && runner.os == 'Linux'
         run: |
           python3 scripts/stage-linux-svn.py "$RUNNER_TEMP/svn-runtime"
           npm run build:with-svn -- "$RUNNER_TEMP/svn-runtime" --config src-tauri/tauri.ci.conf.json --bundles deb
-          dpkg-deb -x src-tauri/target/release/bundle/deb/*.deb "$RUNNER_TEMP/StoneSVN"
-          client="$(find "$RUNNER_TEMP/StoneSVN/usr/lib" -path '*/svn-runtime/svn' -type f)"
+          dpkg-deb -x src-tauri/target/release/bundle/deb/*.deb "$RUNNER_TEMP/fkSVN"
+          client="$(find "$RUNNER_TEMP/fkSVN/usr/lib" -path '*/svn-runtime/svn' -type f)"
           node scripts/check-bundled-svn.cjs "$client" "$(command -v svnadmin)"
 
       - name: Upload verified SVN bundle
         if: inputs.bundled_svn
         uses: actions/upload-artifact@v4
         with:
-          name: StoneSVN-with-SVN-${{ runner.os }}-${{ runner.arch }}
+          name: fkSVN-with-SVN-${{ runner.os }}-${{ runner.arch }}
           if-no-files-found: error
           path: |
             src-tauri/target/release/bundle/nsis/*-setup.exe
             src-tauri/target/release/bundle/deb/*.deb
-            ${{ runner.temp }}/StoneSVN.app.zip
+            ${{ runner.temp }}/fkSVN.app.zip

@@ -1,12 +1,12 @@
 ### 🪩 Provide a link to the proposed addition
 
-- Website: https://stonesvn.github.io/en/
-- Source: https://github.com/firzen/StoneSVN
-- Downloads: https://github.com/firzen/StoneSVN/releases/latest
+- Website: https://github.com/tomkrus007/fkSVN/en/
+- Source: https://github.com/tomkrus007/fkSVN
+- Downloads: https://github.com/tomkrus007/fkSVN/releases/latest
 
 ### 😳 Explain why it should be added
 
-StoneSVN is an MIT-licensed SVN desktop client, developed from OrcaSVN using Tauri, Rust and Vue 3. It would fit the **Version Control** category, alongside existing SVN clients such as Cornerstone and Versions.
+fkSVN is an MIT-licensed SVN desktop client, developed from OrcaSVN using Tauri, Rust and Vue 3. It would fit the **Version Control** category, alongside existing SVN clients such as Cornerstone and Versions.
 
 It offers a graphical workspace for developers who still use Subversion: switch between working copies, review text diffs, choose files or directories for commits, and shelve selected text hunks locally. macOS builds are available for both Apple Silicon and Intel; Windows and Linux builds are also provided.
 

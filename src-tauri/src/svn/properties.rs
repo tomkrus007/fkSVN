@@ -503,7 +503,7 @@ pub async fn set_property(
             }
         }
         let path = std::env::temp_dir().join(format!(
-            "stonesvn-property-{}-{}",
+            "fksvn-property-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)

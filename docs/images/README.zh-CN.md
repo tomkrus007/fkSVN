@@ -8,8 +8,8 @@ SVN 状态、Diff、文件树和属性使用 `workspace-demo.js` 中的虚构数
 | --- | --- |
 | `orcasvn-workspace.png` | 简体中文、浅色主题、1440 × 900，项目栏、顶栏、文件列表与选中文件 Diff |
 | `orcasvn-workspace-dark.png` | 同一场景的深色主题 |
-| `stonesvn-properties.png` | 简体中文、浅色主题、1440 × 900，文件树、状态标记、属性及文件操作栏 |
-| `stonesvn-properties-dark.png` | 属性页的深色主题 |
+| `fksvn-properties.png` | 简体中文、浅色主题、1440 × 900，文件树、状态标记、属性及文件操作栏 |
+| `fksvn-properties-dark.png` | 属性页的深色主题 |
 
 ## 重新截取
 
@@ -38,13 +38,13 @@ npx --package @playwright/cli playwright-cli -s=docs-refresh run-code "async (pa
 npx --package @playwright/cli playwright-cli -s=docs-refresh close
 ```
 
-截图前确认：项目列表只有 `stone-demo`、`docs-site` 和 `ui-components` 三个虚构项目，路径均以 `/workspaces/` 开头；六个示例文件已显示，`src/config.ts` 已选中，Diff 显示新增 3 行、删除 2 行，图标和字体均已加载。属性页展开 `src` 并选中 `config.ts`，属性地址仅使用 `svn.example.com`，本地示例属性以 `demo:` 为前缀。确认新 StoneSVN 图形及「添加本地副本／添加远程副本」双入口可见。截图后逐张检查文字、面板、错误提示和敏感信息，再替换文档图片：
+截图前确认：项目列表只有 `stone-demo`、`docs-site` 和 `ui-components` 三个虚构项目，路径均以 `/workspaces/` 开头；六个示例文件已显示，`src/config.ts` 已选中，Diff 显示新增 3 行、删除 2 行，图标和字体均已加载。属性页展开 `src` 并选中 `config.ts`，属性地址仅使用 `svn.example.com`，本地示例属性以 `demo:` 为前缀。确认新 fkSVN 图形及「添加本地副本／添加远程副本」双入口可见。截图后逐张检查文字、面板、错误提示和敏感信息，再替换文档图片：
 
 ```bash
 cp output/playwright/workspace-light.png docs/images/orcasvn-workspace.png
 cp output/playwright/workspace-dark.png docs/images/orcasvn-workspace-dark.png
-cp output/playwright/properties-light.png docs/images/stonesvn-properties.png
-cp output/playwright/properties-dark.png docs/images/stonesvn-properties-dark.png
+cp output/playwright/properties-light.png docs/images/fksvn-properties.png
+cp output/playwright/properties-dark.png docs/images/fksvn-properties-dark.png
 ```
 
 脚本只在手动导入的开发浏览器会话中注入数据，不会被应用入口导入。刷新页面会移除模拟命令桥接，但示例项目与主题设置会保留在该会话的浏览器存储中。关闭后使用 Playwright CLI 的 `-s=docs-refresh delete-data` 清理专用会话数据。

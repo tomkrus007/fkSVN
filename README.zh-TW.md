@@ -1,18 +1,18 @@
-# StoneSVN
+# fkSVN
 
-[官方網站](https://stonesvn.github.io)
+[官方網站](https://github.com/tomkrus007/fkSVN)
 
 [English](README.md) | [简体中文](README.cn.md) | 繁體中文 | [日本語](README.ja.md) | [한국어](README.ko.md)
 
-StoneSVN 是一款以 Tauri、Rust 和 Vue 3 打造的跨平台 SVN 桌面用戶端。它將 Git 用戶端清晰的工作副本體驗帶到 SVN，同時保留 SVN 的集中式版本控制模式。
+fkSVN 是一款以 Tauri、Rust 和 Vue 3 打造的跨平台 SVN 桌面用戶端。它將 Git 用戶端清晰的工作副本體驗帶到 SVN，同時保留 SVN 的集中式版本控制模式。
 
-StoneSVN 是 [OrcaSVN](https://github.com/wustites/OrcaSVN) 的分支（fork），在其基礎上持續開發與改進。感謝 OrcaSVN 的原作者與貢獻者提供專案基礎。原始 MIT 授權條款及版權聲明保留於 [LICENSE](LICENSE)。
+fkSVN 是 [OrcaSVN](https://github.com/wustites/OrcaSVN) 的分支（fork），在其基礎上持續開發與改進。感謝 OrcaSVN 的原作者與貢獻者提供專案基礎。原始 MIT 授權條款及版權聲明保留於 [LICENSE](LICENSE)。
 
-![StoneSVN 軟體介面](docs/images/screenshots/zh-TW-workspace-light.png)
+![fkSVN 軟體介面](docs/images/screenshots/zh-TW-workspace-light.png)
 
 目前原始碼的開發介面，於 2026-10-18 擷取；專案、路徑與差異皆為虛構資料，不含真實儲存庫或個人資訊。[深色主題](docs/images/screenshots/zh-TW-workspace-dark.png)。
 
-目前正式版本為 **1.10.1**，更新內容見[發布說明](docs/releases/v1.10.1.md)。
+目前正式版本為 **1.0.0**，更新內容見[發布說明](docs/releases/v1.0.0.md)。
 
 支援 Git 工作區、選取檔案提交與上傳、更新保護、衝突復原及按需 Git 執行環境。詳見 [Git 支援與限制](docs/git-support.md)。
 
@@ -35,17 +35,17 @@ Switch 與一般 Merge 仍需使用其他 SVN 用戶端或命令列。衝突項�
 
 ## 安裝
 
-從 [GitHub Releases](https://github.com/firzen/StoneSVN/releases) 下載 Windows、macOS 或 Linux 安裝程式。
+從 [GitHub Releases](https://github.com/tomkrus007/fkSVN/releases) 下載 Windows、macOS 或 Linux 安裝程式。
 
 macOS 安裝包依晶片區分：Intel Mac 選擇檔名含 `x64` 的 DMG；M 系列 Mac 選擇 `aarch64`。可在「關於這台 Mac」確認晶片類型。
 
-macOS 版本採用免費的 Ad-hoc 簽署，未經 Apple 公證。將 StoneSVN 拖入「應用程式」後，首次開啟若遭阻擋，請前往「系統設定 → 隱私權與安全性 → 強制打開」，再確認開啟。公司管理的 Mac 可能需要 IT 核准。詳見 [macOS 建置與散佈說明（簡體中文）](docs/macos-distribution.zh-CN.md)。
+macOS 版本採用免費的 Ad-hoc 簽署，未經 Apple 公證。將 fkSVN 拖入「應用程式」後，首次開啟若遭阻擋，請前往「系統設定 → 隱私權與安全性 → 強制打開」，再確認開啟。公司管理的 Mac 可能需要 IT 核准。詳見 [macOS 建置與散佈說明（簡體中文）](docs/macos-distribution.zh-CN.md)。
 
 正式安裝程式內建 SVN。設定自訂路徑時會使用該路徑。留空時優先使用內建 SVN，啟動失敗後改用系統 SVN。「設定」顯示目前的來源、路徑與版本。
 
 ## 快速開始
 
-1. 開啟 StoneSVN，從專案欄底部選擇「新增本機副本」開啟既有工作副本，或選擇「新增遠端副本」簽出儲存庫。
+1. 開啟 fkSVN，從專案欄底部選擇「新增本機副本」開啟既有工作副本，或選擇「新增遠端副本」簽出儲存庫。
 2. 在工作區依變更、未納入版本控制、衝突或遺失狀態篩選檔案。
 3. 選擇檔案檢視 Diff，確認後前往 Commit 頁面提交變更。
 4. 提交前先執行 Update，並優先解決所有衝突。

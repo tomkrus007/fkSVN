@@ -198,7 +198,7 @@ enum OpenTarget {
     Terminal,
 }
 
-/// Workspace directory passed on the command line, e.g. `stonesvn <path>`.
+/// Workspace directory passed on the command line, e.g. `fksvn <path>`.
 #[tauri::command]
 fn launch_workspace_path() -> Option<String> {
     launch_workspace_arg(
@@ -256,8 +256,33 @@ fn configure_svn_credentials(
     server: String,
     username: String,
     password: String,
-) -> Result<(), String> {
+) -> Result<svn::CredentialInfo, String> {
     svn::configure_credentials(&server, username, password).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn list_svn_credentials() -> Vec<svn::CredentialInfo> {
+    svn::list_credentials()
+}
+
+#[tauri::command]
+fn remove_svn_credential(server: String, username: String) -> Result<(), String> {
+    svn::remove_credential(&server, &username).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn remember_svn_connection(url: String) -> Result<Option<svn::SavedConnectionInfo>, String> {
+    svn::remember_connection(&url).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn list_saved_svn_connections() -> Vec<svn::SavedConnectionInfo> {
+    svn::list_saved_connections()
+}
+
+#[tauri::command]
+fn remove_saved_svn_connection(url: String, username: String) -> Result<(), String> {
+    svn::remove_saved_connection(&url, &username).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -921,10 +946,63 @@ fn svn_finish_operation(operation_id: String) {
 }
 
 #[tauri::command]
+async fn svn_repository_info(
+    url: String,
+    revision: Option<u64>,
+) -> Result<svn::RepositoryLocation, String> {
+    svn::repository_info(&url, revision)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn svn_export_url(
+    url: String,
+    path: String,
+    revision: Option<u64>,
+    depth: Option<String>,
+    ignore_externals: Option<bool>,
+    operation_id: Option<String>,
+    progress: Option<tauri::ipc::JavaScriptChannelId>,
+    webview: tauri::Webview,
+) -> Result<CommandResult, String> {
+    let progress = progress.map(|channel| {
+        svn::progress::Progress::new(channel.channel_on(webview), Some(path.clone()))
+    });
+    let result = operation::run(operation_id, async {
+        if let Some(progress) = &progress {
+            progress.phase("exporting");
+        }
+        svn::export_url(
+            &url,
+            &path,
+            revision,
+            depth.as_deref(),
+            ignore_externals.unwrap_or(false),
+            progress.as_ref(),
+        )
+        .await
+        .map(|output| CommandResult {
+            success: true,
+            output,
+            error: None,
+        })
+        .map_err(|e| e.to_string())
+    })
+    .await;
+    if let Some(progress) = &progress {
+        progress.flush();
+    }
+    result
+}
+
+#[tauri::command]
 async fn svn_checkout(
     url: String,
     path: String,
     revision: Option<u64>,
+    depth: Option<String>,
+    ignore_externals: Option<bool>,
     operation_id: Option<String>,
     progress: Option<tauri::ipc::JavaScriptChannelId>,
     webview: tauri::Webview,
@@ -936,14 +1014,21 @@ async fn svn_checkout(
         if let Some(progress) = &progress {
             progress.phase("checkingOut");
         }
-        svn::checkout_with_progress(&url, &path, revision, progress.as_ref())
-            .await
-            .map(|output| CommandResult {
-                success: true,
-                output,
-                error: None,
-            })
-            .map_err(|e| e.to_string())
+        svn::checkout_with_progress(
+            &url,
+            &path,
+            revision,
+            depth.as_deref(),
+            ignore_externals.unwrap_or(false),
+            progress.as_ref(),
+        )
+        .await
+        .map(|output| CommandResult {
+            success: true,
+            output,
+            error: None,
+        })
+        .map_err(|e| e.to_string())
     })
     .await;
     if let Some(progress) = &progress {
@@ -1740,6 +1825,14 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .setup(|app| {
+            if let Ok(directory) = app.path().app_config_dir() {
+                if let Err(error) = svn::initialize_remembered_credentials(&directory) {
+                    tracing::warn!(%error, "failed to load remembered SVN connections");
+                }
+            }
+            Ok(())
+        })
         .on_window_event(|_window, _event| {
             // Keep the macOS application and its workspace state alive when
             // closing the window. Explicit Quit still follows Tauri's exit path.
@@ -1757,7 +1850,7 @@ fn main() {
             #[cfg(all(debug_assertions, not(target_os = "macos")))]
             if matches!(_event, tauri::WindowEvent::Destroyed)
                 && _window.label() == "main"
-                && env::var_os("STONESVN_DEV_LAUNCHER").is_some()
+                && env::var_os("FKSVN_DEV_LAUNCHER").is_some()
             {
                 _window.app_handle().exit(0);
             }
@@ -1796,6 +1889,11 @@ fn main() {
             configure_svn_executable,
             configure_svn_server_security,
             configure_svn_credentials,
+            list_svn_credentials,
+            remove_svn_credential,
+            remember_svn_connection,
+            list_saved_svn_connections,
+            remove_saved_svn_connection,
             svn_connection_info,
             launch_workspace_path,
             svn_begin_operation,
@@ -1803,6 +1901,8 @@ fn main() {
             svn_finish_operation,
             svn_checkout,
             svn_browse_entries,
+            svn_repository_info,
+            svn_export_url,
             svn_update,
             svn_commit,
             svn_status,

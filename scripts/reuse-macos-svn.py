@@ -13,9 +13,9 @@ import tempfile
 import time
 import sys
 
-URL = "https://github.com/firzen/StoneSVN/releases/download/v1.6.0/StoneSVN_aarch64.app.tar.gz"
+URL = "https://github.com/tomkrus007/fkSVN/releases/download/v1.6.0/fkSVN_aarch64.app.tar.gz"
 SHA256 = "8d6c9e8e5c46a970b84d4ffa4e335d0a840db804a73d331b7a3edd5433d1a82c"
-PREFIX = "StoneSVN.app/Contents/Resources/svn-runtime/"
+PREFIX = "fkSVN.app/Contents/Resources/svn-runtime/"
 MAX_ARCHIVE = 64 * 1024 * 1024
 MAX_CONTENT = 256 * 1024 * 1024
 
@@ -151,10 +151,10 @@ def main():
     if args.destination.exists():
         raise ValueError("Runtime output already exists")
     args.destination.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="stonesvn-pinned-svn-", dir=args.destination.parent) as temp:
+    with tempfile.TemporaryDirectory(prefix="fksvn-pinned-svn-", dir=args.destination.parent) as temp:
         temp = Path(temp)
         archive = temp / "app.tar.gz"
-        cached = args.archive or os.environ.get("STONESVN_PINNED_SVN_ARCHIVE")
+        cached = args.archive or os.environ.get("FKSVN_PINNED_SVN_ARCHIVE")
         if cached:
             # Snapshot before verification so a shared cache cannot change during extraction.
             with Path(cached).open("rb") as source, archive.open("xb") as output:

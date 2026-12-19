@@ -1,4 +1,4 @@
-name: Pre-release
+name: fkSVN Pre-release
 
 on:
   push:
@@ -18,7 +18,7 @@ env:
 
 jobs:
   prepare:
-    name: Validate version and prepare draft
+    name: fkSVN prerelease · validate version and prepare draft
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -47,7 +47,7 @@ jobs:
             fi
             gh release edit "$RELEASE_TAG" --prerelease --latest=false
           else
-            gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --latest=false --generate-notes --title "StoneSVN $RELEASE_TAG"
+            gh release create "$RELEASE_TAG" --verify-tag --draft --prerelease --latest=false --generate-notes --title "fkSVN $RELEASE_TAG"
           fi
           # A newly created draft can take a moment to appear in the REST list.
           release_id=""
@@ -63,7 +63,7 @@ jobs:
           echo "id=$release_id" >> "$GITHUB_OUTPUT"
 
   desktop:
-    name: Test and build (${{ matrix.platform }})
+    name: fkSVN package (${{ matrix.platform }})
     needs: prepare
     runs-on: ${{ matrix.platform }}
     permissions:
@@ -174,14 +174,14 @@ jobs:
         run: |
           target=aarch64-apple-darwin
           if [[ "${{ matrix.platform }}" == "macos-15-intel" ]]; then target=x86_64-apple-darwin; fi
-          app_bundle="src-tauri/target/$target/release/bundle/macos/StoneSVN.app"
+          app_bundle="src-tauri/target/$target/release/bundle/macos/fkSVN.app"
           codesign --verify --deep --strict --verbose=2 "$app_bundle"
           signature_info=$(codesign -dv --verbose=4 "$app_bundle" 2>&1)
           echo "$signature_info"
           [[ "$signature_info" == *"Signature=adhoc"* ]]
 
   publish:
-    name: Publish complete prerelease
+    name: fkSVN prerelease · publish complete prerelease
     needs: [prepare, desktop]
     runs-on: ubuntu-22.04
     permissions:

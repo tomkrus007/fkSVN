@@ -4,7 +4,7 @@ const path = require('node:path')
 async function main() {
   const tag = process.argv[2]
   if (!/^v\d+\.\d+\.\d+$/.test(tag || '')) throw new Error('Usage: node scripts/update-git-runtime-sources.cjs vX.Y.Z')
-  const response = await fetch(`https://api.github.com/repos/desktop/dugite-native/releases/tags/${encodeURIComponent(tag)}`, { headers: { 'User-Agent': 'StoneSVN-runtime-maintenance' } })
+  const response = await fetch(`https://api.github.com/repos/desktop/dugite-native/releases/tags/${encodeURIComponent(tag)}`, { headers: { 'User-Agent': 'fkSVN-runtime-maintenance' } })
   if (!response.ok) throw new Error(`GitHub returned ${response.status}`)
   const release = await response.json()
   if (release.draft || release.prerelease || release.tag_name !== tag) throw new Error('A published stable upstream bundle is required')

@@ -5,7 +5,7 @@
   "bundle": {
     "macOS": {
       "files": {
-        "PlugIns/StoneSVNFinder.appex": "target/finder/StoneSVNFinder.appex"
+        "PlugIns/fkSVNFinder.appex": "target/finder/fkSVNFinder.appex"
       }
     }
   }

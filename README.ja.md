@@ -1,18 +1,18 @@
-# StoneSVN
+# fkSVN
 
-[公式サイト](https://stonesvn.github.io)
+[公式サイト](https://github.com/tomkrus007/fkSVN)
 
 [English](README.md) | [简体中文](README.cn.md) | [繁體中文](README.zh-TW.md) | 日本語 | [한국어](README.ko.md)
 
-StoneSVN は、Tauri、Rust、Vue 3 で構築されたクロスプラットフォーム対応の SVN デスクトップクライアントです。SVN の集中型バージョン管理モデルを維持しながら、Git クライアントのように分かりやすい作業コピー体験を提供します。
+fkSVN は、Tauri、Rust、Vue 3 で構築されたクロスプラットフォーム対応の SVN デスクトップクライアントです。SVN の集中型バージョン管理モデルを維持しながら、Git クライアントのように分かりやすい作業コピー体験を提供します。
 
-StoneSVN は [OrcaSVN](https://github.com/wustites/OrcaSVN) のフォークであり、その基盤の上で開発と改善を続けています。基盤を提供してくださった OrcaSVN の原作者と貢献者の皆様に感謝します。元の MIT ライセンスと著作権表示は [LICENSE](LICENSE) に保持されています。
+fkSVN は [OrcaSVN](https://github.com/wustites/OrcaSVN) のフォークであり、その基盤の上で開発と改善を続けています。基盤を提供してくださった OrcaSVN の原作者と貢献者の皆様に感謝します。元の MIT ライセンスと著作権表示は [LICENSE](LICENSE) に保持されています。
 
-![StoneSVN アプリケーション画面](docs/images/screenshots/ja-workspace-light.png)
+![fkSVN アプリケーション画面](docs/images/screenshots/ja-workspace-light.png)
 
 現在のソースコードの開発画面です。2026-10-18 に架空のプロジェクト、パス、差分で撮影しました。実際のリポジトリや個人情報は含まれていません。[ダークテーマ](docs/images/screenshots/ja-workspace-dark.png)。
 
-現在の安定版は **1.10.1** です。[リリースノート](docs/releases/v1.10.1.md)をご覧ください。
+現在の安定版は **1.0.0** です。[リリースノート](docs/releases/v1.0.0.md)をご覧ください。
 
 Git 作業領域、選択ファイルのコミットと送信、更新時の保護、競合復旧、必要時の Git ランタイムに対応。[Git の対応範囲と制限](docs/git-support.md)を参照。
 
@@ -35,17 +35,17 @@ Switch と汎用 Merge は引き続き他の SVN クライアントまたはコ�
 
 ## インストール
 
-[GitHub Releases](https://github.com/firzen/StoneSVN/releases) から Windows、macOS、Linux 用のインストーラーをダウンロードできます。
+[GitHub Releases](https://github.com/tomkrus007/fkSVN/releases) から Windows、macOS、Linux 用のインストーラーをダウンロードできます。
 
 macOS は Intel Mac 用の `x64` DMG と、Apple Silicon 用の `aarch64` DMG を提供します。「この Mac について」でチップを確認してください。
 
-macOS 版は無料の Ad-hoc 署名を使用し、Apple の公証は受けていません。StoneSVN を「アプリケーション」に移動し、初回起動がブロックされた場合は「システム設定 → プライバシーとセキュリティ → このまま開く」で許可してください。管理対象の Mac では IT 管理者の許可が必要な場合があります。[macOS ビルド・配布ガイド（中国語）](docs/macos-distribution.zh-CN.md)も参照してください。
+macOS 版は無料の Ad-hoc 署名を使用し、Apple の公証は受けていません。fkSVN を「アプリケーション」に移動し、初回起動がブロックされた場合は「システム設定 → プライバシーとセキュリティ → このまま開く」で許可してください。管理対象の Mac では IT 管理者の許可が必要な場合があります。[macOS ビルド・配布ガイド（中国語）](docs/macos-distribution.zh-CN.md)も参照してください。
 
 公式インストーラーには SVN が同梱されています。設定でパスを指定すると、その実行ファイルを使います。空欄の場合は同梱の SVN を優先し、起動できなければシステムの SVN を試します。使用中の SVN は設定で確認できます。
 
 ## クイックスタート
 
-1. StoneSVN を開き、プロジェクト一覧下部のローカルコピー追加から既存の作業コピーを開くか、リモートコピー追加からチェックアウトします。
+1. fkSVN を開き、プロジェクト一覧下部のローカルコピー追加から既存の作業コピーを開くか、リモートコピー追加からチェックアウトします。
 2. ワークスペースで、変更済み、バージョン管理外、競合、欠落の各状態からファイルを絞り込みます。
 3. ファイルを選択して Diff を確認し、Commit ページから変更をコミットします。
 4. コミット前に Update を実行し、競合がある場合は先に解決します。

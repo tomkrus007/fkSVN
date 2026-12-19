@@ -6,7 +6,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use super::executor::{execute_svn, SvnError};
-use super::parser::{parse_blame_text, parse_info_xml, parse_log_xml, parse_status_xml};
+use super::parser::{
+    parse_blame_text, parse_info_xml, parse_list_xml, parse_log_xml, parse_status_xml,
+};
 
 pub(super) fn url_for_path(base: &str, relative: &str) -> Result<String, SvnError> {
     let mut url = tauri::Url::parse(base).map_err(|e| SvnError::ParseError(e.to_string()))?;
@@ -116,19 +118,164 @@ fn build_diff_args(
     Ok(args)
 }
 
-pub async fn checkout_with_progress(
+const REPOSITORY_DEPTHS: [&str; 4] = ["infinity", "immediates", "files", "empty"];
+
+fn validate_repository_url(url: &str) -> Result<(), SvnError> {
+    if url.is_empty() || url.chars().any(char::is_control) {
+        return Err(SvnError::InvalidArguments(
+            "仓库 URL 不能为空或包含控制字符".to_string(),
+        ));
+    }
+    let parsed = tauri::Url::parse(url)
+        .map_err(|e| SvnError::InvalidArguments(format!("无效的仓库 URL：{}", e)))?;
+    if !matches!(
+        parsed.scheme(),
+        "http" | "https" | "svn" | "svn+ssh" | "file"
+    ) {
+        return Err(SvnError::InvalidArguments(format!(
+            "不支持的仓库协议：{}",
+            parsed.scheme()
+        )));
+    }
+    Ok(())
+}
+
+fn validate_depth(depth: Option<&str>) -> Result<(), SvnError> {
+    if let Some(value) = depth {
+        if !REPOSITORY_DEPTHS.contains(&value) {
+            return Err(SvnError::InvalidArguments(format!(
+                "不支持的深度参数：{}",
+                value
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn validate_target_parent(path: &str) -> Result<(), SvnError> {
+    let requested = Path::new(path);
+    if !requested.is_absolute() || requested.file_name().is_none() {
+        return Err(SvnError::InvalidArguments(
+            "请选择目标的完整绝对路径".to_string(),
+        ));
+    }
+    let parent = requested
+        .parent()
+        .ok_or_else(|| SvnError::InvalidArguments("目标路径缺少上级目录".to_string()))?;
+    let metadata = fs::metadata(parent)
+        .map_err(|e| SvnError::InvalidArguments(format!("目标路径的上级目录不可用：{}", e)))?;
+    if !metadata.is_dir() {
+        return Err(SvnError::InvalidArguments(
+            "目标路径的上级不是目录".to_string(),
+        ));
+    }
+    Ok(())
+}
+
+fn validate_export_target(path: &str) -> Result<(), SvnError> {
+    validate_target_parent(path)?;
+    match fs::symlink_metadata(Path::new(path)) {
+        Ok(_) => Err(SvnError::InvalidArguments(
+            "导出目标已存在，请选择新的路径".to_string(),
+        )),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(SvnError::InvalidArguments(format!(
+            "无法检查导出目标：{}",
+            error
+        ))),
+    }
+}
+
+fn validate_checkout_target(path: &str) -> Result<(), SvnError> {
+    validate_target_parent(path)?;
+    match fs::symlink_metadata(Path::new(path)) {
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(SvnError::InvalidArguments(format!(
+            "无法检查检出目标：{}",
+            error
+        ))),
+        Ok(metadata) => {
+            if !metadata.is_dir() {
+                return Err(SvnError::InvalidArguments(
+                    "检出目标已存在且不是目录".to_string(),
+                ));
+            }
+            let mut children = fs::read_dir(path)
+                .map_err(|e| SvnError::InvalidArguments(format!("无法读取检出目标目录：{}", e)))?;
+            if children.next().is_some() {
+                return Err(SvnError::InvalidArguments(
+                    "检出目标目录非空，请选择空目录或新路径".to_string(),
+                ));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn build_export_args(
     url: &str,
     path: &str,
     revision: Option<u64>,
+    depth: Option<&str>,
+    ignore_externals: bool,
+) -> Result<Vec<String>, SvnError> {
+    validate_repository_url(url)?;
+    validate_depth(depth)?;
+    let mut args = vec!["export".to_string()];
+    if let Some(rev) = revision {
+        args.extend(["-r".to_string(), rev.to_string()]);
+    }
+    if let Some(value) = depth {
+        args.extend(["--depth".to_string(), value.to_string()]);
+    }
+    if ignore_externals {
+        args.push("--ignore-externals".to_string());
+    }
+    args.extend([
+        "--".to_string(),
+        format!("{}@", url),
+        normalize_svn_target(path),
+    ]);
+    Ok(args)
+}
+
+fn build_checkout_args(
+    url: &str,
+    path: &str,
+    revision: Option<u64>,
+    depth: Option<&str>,
+    ignore_externals: bool,
+) -> Result<Vec<String>, SvnError> {
+    validate_repository_url(url)?;
+    validate_depth(depth)?;
+    let mut args = vec!["checkout".to_string()];
+    if let Some(rev) = revision {
+        args.extend(["-r".to_string(), rev.to_string()]);
+    }
+    if let Some(value) = depth {
+        args.extend(["--depth".to_string(), value.to_string()]);
+    }
+    if ignore_externals {
+        args.push("--ignore-externals".to_string());
+    }
+    args.extend([
+        "--".to_string(),
+        format!("{}@", url),
+        normalize_svn_target(path),
+    ]);
+    Ok(args)
+}
+
+pub async fn export_url(
+    url: &str,
+    path: &str,
+    revision: Option<u64>,
+    depth: Option<&str>,
+    ignore_externals: bool,
     progress: Option<&super::progress::Progress>,
 ) -> Result<String, SvnError> {
-    let mut args: Vec<String> = vec!["checkout".to_string(), url.to_string(), path.to_string()];
-
-    if let Some(rev) = revision {
-        args.insert(1, "-r".to_string());
-        args.insert(2, rev.to_string());
-    }
-
+    let args = build_export_args(url, path, revision, depth, ignore_externals)?;
+    validate_export_target(path)?;
     let args_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
     super::executor::execute_svn_with_progress(
         &args_refs,
@@ -137,6 +284,45 @@ pub async fn checkout_with_progress(
         progress,
     )
     .await
+}
+
+pub async fn checkout_with_progress(
+    url: &str,
+    path: &str,
+    revision: Option<u64>,
+    depth: Option<&str>,
+    ignore_externals: bool,
+    progress: Option<&super::progress::Progress>,
+) -> Result<String, SvnError> {
+    let args = build_checkout_args(url, path, revision, depth, ignore_externals)?;
+    validate_checkout_target(path)?;
+    let args_refs: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
+    super::executor::execute_svn_with_progress(
+        &args_refs,
+        None,
+        super::executor::SVN_TIMEOUT,
+        progress,
+    )
+    .await
+}
+
+pub async fn repository_info(
+    url: &str,
+    revision: Option<u64>,
+) -> Result<RepositoryLocation, SvnError> {
+    validate_repository_url(url)?;
+    let revision = revision
+        .map(|value| value.to_string())
+        .unwrap_or_else(|| "HEAD".to_string());
+    let target = format!("{}@", url);
+    let output = execute_svn(&["info", "--xml", "-r", &revision, "--", &target], None).await?;
+    let info = parse_info_xml(&output)?;
+    Ok(RepositoryLocation {
+        url: info.url,
+        repository_root: info.repository_root,
+        revision: info.revision,
+        node_kind: info.node_kind,
+    })
 }
 
 fn validate_scoped_target(workspace: &str, target: &str) -> Result<(), SvnError> {
@@ -1040,9 +1226,11 @@ pub async fn merge(
 #[cfg(test)]
 mod tests {
     use super::{
-        append_targets, append_unique_log_matches, build_diff_args, build_log_args,
-        build_unversioned_file_diff, commit, log_entry_matches, log_entry_matches_dates,
-        normalize_svn_path, normalize_svn_target, patch_output_has_conflicts,
+        append_targets, append_unique_log_matches, build_checkout_args, build_diff_args,
+        build_export_args, build_log_args, build_unversioned_file_diff, commit, log_entry_matches,
+        log_entry_matches_dates, normalize_svn_path, normalize_svn_target,
+        patch_output_has_conflicts, validate_checkout_target, validate_depth,
+        validate_export_target, validate_repository_url,
     };
     use crate::svn::executor::SvnError;
     use crate::{SvnLogEntry, SvnLogPath};
@@ -1062,7 +1250,7 @@ mod tests {
     fn export_local_files_and_directories_without_metadata_or_overwrites() {
         use std::process::Command;
         let root = std::env::temp_dir().join(format!(
-            "stonesvn-export-{}-{}",
+            "fksvn-export-{}-{}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -1679,6 +1867,446 @@ mod tests {
     }
 
     #[test]
+    fn repository_url_validation_enforces_scheme_whitelist_and_rejects_controls() {
+        for url in [
+            "http://example.test/repo",
+            "https://example.test/repo/trunk",
+            "svn://example.test/repo",
+            "svn+ssh://user@example.test/repo",
+            "file:///tmp/repo",
+        ] {
+            assert!(validate_repository_url(url).is_ok(), "{url}");
+        }
+        for url in [
+            "",
+            "ftp://example.test/repo",
+            "https://example.test/repo\n",
+            "https://example.test/repo\tbad",
+            "https://example.test/repo\r",
+            "not a url",
+        ] {
+            assert!(
+                matches!(
+                    validate_repository_url(url),
+                    Err(SvnError::InvalidArguments(_))
+                ),
+                "{url}"
+            );
+        }
+    }
+
+    #[test]
+    fn repository_depth_validation_accepts_only_known_values() {
+        for depth in [
+            None,
+            Some("infinity"),
+            Some("immediates"),
+            Some("files"),
+            Some("empty"),
+        ] {
+            assert!(validate_depth(depth).is_ok(), "{depth:?}");
+        }
+        for depth in [
+            Some("unknown"),
+            Some(""),
+            Some("Infinity"),
+            Some("infinity "),
+        ] {
+            assert!(
+                matches!(validate_depth(depth), Err(SvnError::InvalidArguments(_))),
+                "{depth:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn export_builds_arguments_with_revision_depth_externals_and_boundaries() {
+        assert_eq!(
+            build_export_args(
+                "https://example.test/repo/trunk",
+                "/tmp/export@dir",
+                Some(7),
+                Some("files"),
+                true
+            )
+            .unwrap(),
+            [
+                "export",
+                "-r",
+                "7",
+                "--depth",
+                "files",
+                "--ignore-externals",
+                "--",
+                "https://example.test/repo/trunk@",
+                "/tmp/export@dir@",
+            ]
+        );
+        assert_eq!(
+            build_export_args("file:///repo", "/tmp/out", None, None, false).unwrap(),
+            ["export", "--", "file:///repo@", "/tmp/out"]
+        );
+        assert!(matches!(
+            build_export_args("ftp://example.test/repo", "/tmp/out", None, None, false),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            build_export_args(
+                "https://example.test/repo",
+                "/tmp/out",
+                None,
+                Some("bogus"),
+                false
+            ),
+            Err(SvnError::InvalidArguments(_))
+        ));
+    }
+
+    #[test]
+    fn checkout_builds_arguments_with_revision_depth_externals_and_boundaries() {
+        assert_eq!(
+            build_checkout_args(
+                "svn://example.test/repo",
+                "C:/work/wc@name",
+                Some(5),
+                Some("immediates"),
+                true
+            )
+            .unwrap(),
+            [
+                "checkout",
+                "-r",
+                "5",
+                "--depth",
+                "immediates",
+                "--ignore-externals",
+                "--",
+                "svn://example.test/repo@",
+                "C:/work/wc@name@",
+            ]
+        );
+        assert_eq!(
+            build_checkout_args("https://example.test/repo", "/tmp/wc", None, None, false).unwrap(),
+            ["checkout", "--", "https://example.test/repo@", "/tmp/wc"]
+        );
+        assert!(matches!(
+            build_checkout_args("ftp://example.test/repo", "/tmp/wc", None, None, false),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            build_checkout_args(
+                "https://example.test/repo",
+                "/tmp/wc",
+                None,
+                Some("bogus"),
+                false
+            ),
+            Err(SvnError::InvalidArguments(_))
+        ));
+    }
+
+    #[test]
+    fn export_and_checkout_targets_are_validated_without_touching_existing_data() {
+        use std::fs;
+        use std::path::Path;
+
+        let root = std::env::temp_dir().join(format!(
+            "fksvn-target-validation-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(root.join("empty-dir")).unwrap();
+        fs::create_dir_all(root.join("non-empty")).unwrap();
+        fs::write(root.join("non-empty/keep.txt"), "keep").unwrap();
+        fs::write(root.join("existing-file"), "file").unwrap();
+        let text = |path: &Path| path.to_string_lossy().into_owned();
+
+        assert!(validate_export_target(&text(&root.join("export-new"))).is_ok());
+        assert!(matches!(
+            validate_export_target(&text(&root.join("empty-dir"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_export_target(&text(&root.join("non-empty"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_export_target(&text(&root.join("existing-file"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_export_target("relative/export"),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_export_target(&text(&root.join("missing/child"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_export_target(&text(&root.join("existing-file/child"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+
+        assert!(validate_checkout_target(&text(&root.join("checkout-new"))).is_ok());
+        assert!(validate_checkout_target(&text(&root.join("empty-dir"))).is_ok());
+        assert!(matches!(
+            validate_checkout_target(&text(&root.join("non-empty"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_checkout_target(&text(&root.join("existing-file"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_checkout_target("relative/wc"),
+            Err(SvnError::InvalidArguments(_))
+        ));
+        assert!(matches!(
+            validate_checkout_target(&text(&root.join("missing/wc"))),
+            Err(SvnError::InvalidArguments(_))
+        ));
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::symlink;
+            symlink(root.join("missing-target"), root.join("dangling-link")).unwrap();
+            symlink(root.join("empty-dir"), root.join("dir-link")).unwrap();
+            assert!(matches!(
+                validate_export_target(&text(&root.join("dangling-link"))),
+                Err(SvnError::InvalidArguments(_))
+            ));
+            assert!(matches!(
+                validate_export_target(&text(&root.join("dir-link"))),
+                Err(SvnError::InvalidArguments(_))
+            ));
+            assert!(matches!(
+                validate_checkout_target(&text(&root.join("dangling-link"))),
+                Err(SvnError::InvalidArguments(_))
+            ));
+            assert!(matches!(
+                validate_checkout_target(&text(&root.join("dir-link"))),
+                Err(SvnError::InvalidArguments(_))
+            ));
+        }
+
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn remote_repository_operations_work_against_local_repository() {
+        use std::fs;
+        use std::path::Path;
+        use std::process::Command;
+
+        if Command::new("svnadmin").arg("--version").output().is_err()
+            || Command::new("svn").arg("--version").output().is_err()
+        {
+            eprintln!("Skipping local repository test: svnadmin/svn is unavailable");
+            return;
+        }
+
+        let root = std::env::temp_dir().join(format!(
+            "fksvn-repository-browser-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let repo = root.join("repo");
+        let wc = root.join("wc");
+        assert!(Command::new("svnadmin")
+            .arg("create")
+            .arg(&repo)
+            .output()
+            .unwrap()
+            .status
+            .success());
+        let url = format!(
+            "file:///{}",
+            repo.to_string_lossy()
+                .replace('\\', "/")
+                .trim_start_matches('/')
+        );
+        let run = |args: &[&str], cwd: &Path| {
+            let output = Command::new("svn")
+                .args(args)
+                .current_dir(cwd)
+                .output()
+                .unwrap();
+            assert!(
+                output.status.success(),
+                "svn {:?} failed: {}",
+                args,
+                String::from_utf8_lossy(&output.stderr)
+            );
+            String::from_utf8_lossy(&output.stdout).into_owned()
+        };
+
+        run(&["checkout", &url, wc.to_str().unwrap()], &root);
+        fs::create_dir_all(wc.join("中文 目录")).unwrap();
+        fs::write(wc.join("中文 目录/文件.txt"), "hello").unwrap();
+        fs::create_dir_all(wc.join("sub/deep")).unwrap();
+        fs::write(wc.join("sub/top.txt"), "top").unwrap();
+        fs::write(wc.join("sub/deep/file.txt"), "deep").unwrap();
+        fs::write(wc.join("readme.txt"), "read").unwrap();
+        run(&["add", "中文 目录", "sub", "readme.txt"], &wc);
+        run(&["commit", "-m", "initial"], &wc);
+
+        fs::write(wc.join("readme.txt"), "updated").unwrap();
+        fs::write(wc.join("sub/new.txt"), "new").unwrap();
+        run(&["add", "sub/new.txt"], &wc);
+        run(&["commit", "-m", "second"], &wc);
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let entries = super::browse_entries(&url, None).await.unwrap();
+            let chinese = entries
+                .iter()
+                .find(|entry| entry.name == "中文 目录")
+                .unwrap();
+            assert!(chinese.is_directory);
+            assert_eq!(
+                chinese.url,
+                format!("{}/%E4%B8%AD%E6%96%87%20%E7%9B%AE%E5%BD%95", url)
+            );
+            assert_eq!(chinese.revision, Some(1));
+            assert!(chinese.date.is_some());
+            let readme = entries
+                .iter()
+                .find(|entry| entry.name == "readme.txt")
+                .unwrap();
+            assert!(!readme.is_directory);
+            assert_eq!(readme.size, Some(7));
+            assert_eq!(readme.revision, Some(2));
+            assert!(readme.date.is_some());
+
+            let old_entries = super::browse_entries(&url, Some(1)).await.unwrap();
+            let old_readme = old_entries
+                .iter()
+                .find(|entry| entry.name == "readme.txt")
+                .unwrap();
+            assert_eq!(old_readme.size, Some(4));
+            assert_eq!(old_readme.revision, Some(1));
+
+            let location = super::repository_info(&url, None).await.unwrap();
+            assert_eq!(location.url, url);
+            assert_eq!(location.repository_root, url);
+            assert_eq!(location.revision, 2);
+            assert_eq!(location.node_kind, "dir");
+            let sub_location = super::repository_info(&format!("{}/sub", url), Some(1))
+                .await
+                .unwrap();
+            assert_eq!(sub_location.url, format!("{}/sub", url));
+            assert_eq!(sub_location.repository_root, url);
+            assert_eq!(sub_location.revision, 1);
+            assert_eq!(sub_location.node_kind, "dir");
+
+            let export_dir = root.join("export-sub");
+            let export_path = export_dir.to_str().unwrap();
+            super::export_url(
+                &format!("{}/sub", url),
+                export_path,
+                Some(1),
+                Some("files"),
+                true,
+                None,
+            )
+            .await
+            .unwrap();
+            assert!(export_dir.join("top.txt").exists());
+            assert!(!export_dir.join("new.txt").exists());
+            assert!(!export_dir.join("deep").exists());
+            assert!(!export_dir.join(".svn").exists());
+            assert!(matches!(
+                super::export_url(
+                    &format!("{}/sub", url),
+                    export_path,
+                    None,
+                    None,
+                    false,
+                    None
+                )
+                .await,
+                Err(SvnError::InvalidArguments(_))
+            ));
+
+            let export_head = root.join("export-head");
+            super::export_url(
+                &format!("{}/sub", url),
+                export_head.to_str().unwrap(),
+                None,
+                Some("files"),
+                false,
+                None,
+            )
+            .await
+            .unwrap();
+            assert!(export_head.join("top.txt").exists());
+            assert!(export_head.join("new.txt").exists());
+            assert!(!export_head.join("deep").exists());
+
+            let checkout_dir = root.join("checkout-depth");
+            super::checkout_with_progress(
+                &format!("{}/sub", url),
+                checkout_dir.to_str().unwrap(),
+                None,
+                Some("immediates"),
+                true,
+                None,
+            )
+            .await
+            .unwrap();
+            assert!(checkout_dir.join(".svn").exists());
+            assert!(checkout_dir.join("top.txt").exists());
+            assert!(checkout_dir.join("new.txt").exists());
+            assert!(!checkout_dir.join("deep/file.txt").exists());
+
+            let empty_checkout = root.join("checkout-empty");
+            fs::create_dir(&empty_checkout).unwrap();
+            super::checkout_with_progress(
+                &url,
+                empty_checkout.to_str().unwrap(),
+                Some(1),
+                Some("empty"),
+                false,
+                None,
+            )
+            .await
+            .unwrap();
+            assert!(empty_checkout.join(".svn").exists());
+
+            let non_empty = root.join("checkout-non-empty");
+            fs::create_dir_all(&non_empty).unwrap();
+            fs::write(non_empty.join("keep.txt"), "keep").unwrap();
+            assert!(matches!(
+                super::checkout_with_progress(
+                    &url,
+                    non_empty.to_str().unwrap(),
+                    None,
+                    None,
+                    false,
+                    None
+                )
+                .await,
+                Err(SvnError::InvalidArguments(_))
+            ));
+            assert_eq!(
+                fs::read_to_string(non_empty.join("keep.txt")).unwrap(),
+                "keep"
+            );
+        });
+        fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn filtered_log_discards_duplicate_revisions() {
         let entry = SvnLogEntry {
             revision: 8,
@@ -1706,34 +2334,35 @@ mod tests {
     }
 }
 
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
 pub struct RepositoryEntry {
     pub url: String,
     pub name: String,
     pub is_directory: bool,
+    pub size: Option<u64>,
+    pub revision: Option<u64>,
+    pub author: Option<String>,
+    pub date: Option<String>,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq)]
+pub struct RepositoryLocation {
+    pub url: String,
+    pub repository_root: String,
+    pub revision: u64,
+    pub node_kind: String,
 }
 
 pub async fn browse_entries(
     url: &str,
     revision: Option<u64>,
 ) -> Result<Vec<RepositoryEntry>, SvnError> {
-    let mut args = vec!["list".to_string()];
+    let mut args = vec!["list".to_string(), "--xml".to_string()];
     if let Some(rev) = revision {
         args.extend(["-r".to_string(), rev.to_string()]);
     }
     args.extend(["--".to_string(), format!("{}@", url)]);
     let refs: Vec<&str> = args.iter().map(String::as_str).collect();
     let output = execute_svn(&refs, None).await?;
-    output
-        .lines()
-        .map(|line| {
-            let is_directory = line.ends_with('/');
-            let name = line.strip_suffix('/').unwrap_or(line);
-            Ok(RepositoryEntry {
-                url: url_for_path(url, name)?,
-                name: name.to_string(),
-                is_directory,
-            })
-        })
-        .collect()
+    parse_list_xml(&output, url)
 }

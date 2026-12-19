@@ -6,7 +6,7 @@ if (Test-Path -LiteralPath $Destination) {
     throw "Output already exists: $Destination"
 }
 
-$work = Join-Path ([IO.Path]::GetTempPath()) ("stonesvn-svn-" + [guid]::NewGuid())
+$work = Join-Path ([IO.Path]::GetTempPath()) ("fksvn-svn-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
     $msi = Join-Path $work 'Slik-Subversion-1.14.5-x64.msi'
@@ -68,8 +68,8 @@ try {
     & $mt.FullName '-manifest' $manifest "-outputresource:$svn;#1"
     if ($LASTEXITCODE -ne 0) { throw 'Could not embed the SVN UTF-8 manifest' }
 
-    'StoneSVN modifies the manifest of svn.exe to select the UTF-8 code page.' |
-        Set-Content -LiteralPath (Join-Path $licenses 'StoneSVN-modifications.txt') -Encoding utf8
+    'fkSVN modifies the manifest of svn.exe to select the UTF-8 code page.' |
+        Set-Content -LiteralPath (Join-Path $licenses 'fkSVN-modifications.txt') -Encoding utf8
     $version = & $svn --version --quiet
     if ($LASTEXITCODE -ne 0 -or $version -notmatch '^1\.14\.5(?:-SlikSvn)?$') {
         throw "Unexpected SVN version: $version"

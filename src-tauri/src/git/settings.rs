@@ -157,11 +157,7 @@ pub async fn save(path: &Path, edit: SettingsEdit) -> Result<RepositorySettings,
     let file = options
         .open(&lock)
         .map_err(|e| format!("Git config is locked or unavailable: {e}"))?;
-    let temp = git_path(
-        &path,
-        &format!("stonesvn-config-{}.edit", std::process::id()),
-    )
-    .await?;
+    let temp = git_path(&path, &format!("fksvn-config-{}.edit", std::process::id())).await?;
     let guard = ConfigGuard {
         lock,
         temp,
