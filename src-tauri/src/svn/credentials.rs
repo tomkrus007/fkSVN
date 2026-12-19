@@ -1,7 +1,6 @@
 use super::executor::SvnError;
 use serde::{Deserialize, Serialize};
 use std::fs;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::{OnceLock, RwLock};
 use tauri::Url;
@@ -249,6 +248,7 @@ fn write_remembered_file(
     let temporary = path.with_extension("json.tmp");
     #[cfg(unix)]
     {
+        use std::io::Write;
         use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
         let mut file = fs::OpenOptions::new()
             .create(true)

@@ -625,7 +625,14 @@ async fn collect_command_output_with_password(
                 // waiting so its real SVN diagnostics win over the pipe error.
                 let write_result = async {
                     stdin.write_all(password.as_bytes()).await?;
-                    stdin.write_all(b"\n").await?;
+                    // SVN reads the password with svn_stream_readline() using
+                    // APR_EOL_STR, which is CRLF on Windows. A bare LF would
+                    // remain part of the password on Windows.
+                    if cfg!(windows) {
+                        stdin.write_all(b"\r\n").await?;
+                    } else {
+                        stdin.write_all(b"\n").await?;
+                    }
                     stdin.shutdown().await
                 }
                 .await;
